@@ -4,14 +4,14 @@ import CompaniesSettings from "../../models/CompaniesSettings";
 import Contact from "../../models/Contact";
 import ContactCustomField from "../../models/ContactCustomField";
 import fs from "fs";
-import path, { join } from "path";
+import path from "path";
 import logger from "../../utils/logger";
 import { isNil } from "lodash";
 import Whatsapp from "../../models/Whatsapp";
 import * as Sentry from "@sentry/node";
 import { ENABLE_LID_DEBUG } from "../../config/debug";
 import { normalizeJid } from "../../utils";
-const axios = require("axios");
+import { canRetryPicture, downloadPicture, hasSavedPicture, isRealPictureUrl } from "../../helpers/ContactPicture";
 
 interface ExtraInfo extends ContactCustomField {
   name: string;
@@ -124,8 +124,8 @@ const CreateOrUpdateContactService = async ({
 
     let updateImage =
       ((!contact ||
-        (contact?.profilePicUrl !== profilePicUrl && profilePicUrl !== "")) &&
-        (wbot || ["instagram", "facebook"].includes(channel))) ||
+        (isRealPictureUrl(profilePicUrl) && contact.profilePicUrl !== profilePicUrl)) &&
+        (!!wbot || ["instagram", "facebook"].includes(channel))) ||
       false;
 
     if (contact) {
@@ -175,7 +175,9 @@ const CreateOrUpdateContactService = async ({
           }
         }
       }
-      contact.profilePicUrl = profilePicUrl || null;
+      if (isRealPictureUrl(profilePicUrl)) {
+        contact.profilePicUrl = profilePicUrl;
+      }
       contact.isGroup = isGroup;
 
       // 🎂 ATUALIZAR DATA DE NASCIMENTO SE FORNECIDA
@@ -208,23 +210,23 @@ const CreateOrUpdateContactService = async ({
         "contacts"
       );
 
-      let fileName,
-        oldPath = "";
-      if (contact.urlPicture) {
-        oldPath = path.resolve(contact.urlPicture.replace(/\\/g, "/"));
-        fileName = path.join(folder, oldPath.split("\\").pop());
-      }
       if (
-        !fs.existsSync(fileName) ||
-        (contact.profilePicUrl === "" && channel === "whatsapp")
+        channel === "whatsapp" &&
+        wbot &&
+        !updateImage &&
+        !hasSavedPicture(folder, contact.getDataValue("urlPicture")) &&
+        canRetryPicture(contact.id)
       ) {
         try {
           const targetJid = contact.remoteJid || fallbackRemoteJid;
           profilePicUrl = await wbot.profilePictureUrl(targetJid, "image");
         } catch (e) {
+          logger.warn(`[CONTACT-PICTURE] Sem foto para o contato ${contact.id}: ${e.message}`);
           profilePicUrl = `${process.env.FRONTEND_URL}/nopicture.png`;
         }
-        contact.profilePicUrl = profilePicUrl;
+        if (isRealPictureUrl(profilePicUrl) || !contact.profilePicUrl) {
+          contact.profilePicUrl = profilePicUrl;
+        }
         updateImage = true;
       }
 
@@ -261,9 +263,10 @@ const CreateOrUpdateContactService = async ({
         try {
           profilePicUrl = await wbot.profilePictureUrl(newRemoteJid, "image");
         } catch (e) {
+          logger.warn(`[CONTACT-PICTURE] Sem foto para o novo contato: ${e.message}`);
           profilePicUrl = `${process.env.FRONTEND_URL}/nopicture.png`;
         }
-      } else {
+      } else if (!isRealPictureUrl(profilePicUrl)) {
         profilePicUrl = `${process.env.FRONTEND_URL}/nopicture.png`;
       }
 
@@ -452,41 +455,25 @@ const CreateOrUpdateContactService = async ({
         fs.chmodSync(folder, 0o777);
       }
 
-      let filename;
-      if (isNil(profilePicUrl) || profilePicUrl.includes("nopicture")) {
-        filename = "nopicture.png";
-      } else {
-        filename = `${contact.id}.jpeg`;
-        const filePath = join(folder, filename);
+      const stored = contact.getDataValue("urlPicture");
+      let filename: string | null = null;
 
-        // Verifica se o arquivo já existe e se o profilePicUrl não mudou
-        if (fs.existsSync(filePath) && contact.urlPicture === filename) {
-          // Arquivo já existe e é o mesmo, não precisa baixar novamente
-          updateImage = false;
-        } else {
-          // Remove arquivo antigo se existir
-          if (!isNil(contact.urlPicture) && contact.urlPicture !== filename) {
-            const oldPath = path.resolve(
-              contact.urlPicture.replace(/\\/g, "/")
-            );
-            const oldFileName = path.join(folder, oldPath.split("\\").pop());
-
-            if (fs.existsSync(oldFileName)) {
-              fs.unlinkSync(oldFileName);
-            }
-          }
-
-          const response = await axios.get(profilePicUrl, {
-            responseType: "arraybuffer"
-          });
-
-          // Save the image to the directory
-          fs.writeFileSync(filePath, response.data);
+      if (isRealPictureUrl(profilePicUrl)) {
+        try {
+          filename = await downloadPicture(profilePicUrl, folder, contact.id);
+        } catch (e) {
+          // Falha no download não pode interromper o recebimento da mensagem
+          filename = null;
+          logger.warn(`[CONTACT-PICTURE] Falha ao baixar a foto do contato ${contact.id}: ${e.message}`);
         }
       }
 
-      // Atualiza o contato apenas se a imagem mudou ou se não tinha urlPicture
-      if (updateImage || isNil(contact.urlPicture)) {
+      // Uma busca sem resultado nunca apaga uma foto já salva
+      if (!filename && !hasSavedPicture(folder, stored)) {
+        filename = "nopicture.png";
+      }
+
+      if (filename) {
         await contact.update({
           urlPicture: filename,
           pictureUpdated: true

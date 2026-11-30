@@ -1,4 +1,5 @@
 import { Mutex } from "async-mutex";
+import { ensureContactPicture } from "../../helpers/ContactPicture";
 import { Op } from "sequelize";
 import Contact from "../../models/Contact";
 import CreateOrUpdateContactService, {
@@ -69,6 +70,17 @@ export async function checkAndDedup(
 }
 
 export async function verifyContact(
+  msgContact: IMe,
+  wbot: Session,
+  companyId: number
+): Promise<Contact> {
+  const contact = await resolveContact(msgContact, wbot, companyId);
+  // Sem await: a foto nunca atrasa o recebimento da mensagem
+  void ensureContactPicture(contact, wbot);
+  return contact;
+}
+
+async function resolveContact(
   msgContact: IMe,
   wbot: Session,
   companyId: number
