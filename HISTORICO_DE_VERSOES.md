@@ -2,6 +2,14 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.3.25
+
+- `style: troca todas as logos e icones pelas da Ideia no Bolso`
+
+Logos do login, da barra superior, favicons e icones do app (Android, Apple,
+Microsoft) substituidos pelas versoes oficiais da Ideia no Bolso, com as
+margens transparentes cortadas.
+
 ## 3.3.24
 
 - `fix: importa Pagination de @material-ui/lab na tela de Campanhas`
