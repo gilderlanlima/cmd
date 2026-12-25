@@ -2,6 +2,18 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.4.0
+
+- `feat: painel e API para conectar as empresas do BolsoOS ao CRM`
+
+Nova integracao com o BolsoOS: cada empresa do ERP vira uma empresa do CRM com
+chave de API propria e o proprio numero de WhatsApp. API de parceiro (cadastro de
+empresa e chave), API da empresa (conexao, envio, recibos e avisos assinados),
+pagina publica de conexao por QR Code (`/conectar/:token`, com escolha entre
+WhatsApp Oficial em breve e QR Code) e painel "Empresas BolsoOS" para o
+super usuario acompanhar status, numero, mensagens do mes e gerar o link de
+conexao. Requer `BOLSOOS_PARTNER_KEY` no ambiente do backend.
+
 ## 3.3.27
 
 - `style: padroniza tamanho, espacamento e fonte em todo o CRM`

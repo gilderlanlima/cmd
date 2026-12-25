@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useContext } from "react";
-import { BrowserRouter, Switch } from "react-router-dom";
+import { BrowserRouter, Switch, Route as RouterRoute } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import moment from "moment";
 
@@ -23,6 +23,8 @@ import Helps from "../pages/Helps/";
 import ContactLists from "../pages/ContactLists/";
 import ContactListItems from "../pages/ContactListItems/";
 import Companies from "../pages/Companies/";
+import BolsoOS from "../pages/BolsoOS/";
+import ConectarWhatsApp from "../pages/ConectarWhatsApp/";
 import Wallets from "../pages/Wallets/";
 import QuickMessages from "../pages/QuickMessages/";
 import { AuthProvider, AuthContext } from "../context/Auth/AuthContext";
@@ -84,6 +86,7 @@ const RoutesContent = () => {
   return (
     <TicketsContextProvider>
       <Switch>
+        <RouterRoute exact path="/conectar/:token" component={ConectarWhatsApp} />
         <Route exact path="/login" component={Login} />
         <Route exact path="/signup" component={Signup} />
         <WhatsAppsProvider>
@@ -108,6 +111,7 @@ const RoutesContent = () => {
                   component={Companies}
                   isPrivate
                 />
+                <Route exact path="/bolsoos" component={BolsoOS} isPrivate />
                 <Route
                   exact
                   path="/birthday-settings"

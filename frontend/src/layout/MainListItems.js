@@ -40,6 +40,7 @@ import {
   LuMessagesSquare,
   LuBanknote,
   LuBuilding2,
+  LuLink2,
   LuAlarmClock,
   LuInfinity,
   LuPaperclip,
@@ -81,6 +82,7 @@ const AnnouncementIcon = iconize(LuMegaphone);
 const ForumIcon = iconize(LuMessagesSquare);
 const LocalAtmIcon = iconize(LuBanknote);
 const BusinessIcon = iconize(LuBuilding2);
+const BolsoOSIcon = iconize(LuLink2);
 const AlarmOnIcon = iconize(LuAlarmClock);
 const AllInclusive = iconize(LuInfinity);
 const AttachFile = iconize(LuPaperclip);
@@ -1164,6 +1166,14 @@ const MainListItems = ({ collapsed, drawerClose }) => {
                 to="/companies"
                 primary={i18n.t("mainDrawer.listItems.companies")}
                 icon={<BusinessIcon />}
+                tooltip={collapsed}
+              />
+            )}
+            {user.super && (
+              <ListItemLink
+                to="/bolsoos"
+                primary="Empresas BolsoOS"
+                icon={<BolsoOSIcon />}
                 tooltip={collapsed}
               />
             )}

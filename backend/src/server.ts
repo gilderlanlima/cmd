@@ -12,7 +12,10 @@ import BullQueue from './libs/queue';
 import { startQueueProcess } from "./queues";
 // Importar diretamente do arquivo, não do index de jobs
 import { startLidSyncJob } from "./jobs/LidSyncJob";
+import { registrarAvisos } from "./services/PartnerServices/PartnerService";
 // import { ScheduledMessagesJob, ScheduleMessagesGenerateJob, ScheduleMessagesEnvioJob, ScheduleMessagesEnvioForaHorarioJob } from "./wbotScheduledMessages";
+
+registrarAvisos();
 
 const server = app.listen(process.env.PORT, async () => {
   // ✅ Inicializar versão do WhatsApp Web ANTES de iniciar as sessões

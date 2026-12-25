@@ -64,6 +64,8 @@ import CompanyKanbanConfig from "../models/CompanyKanbanConfig";
 import Floup from "../models/Floup";
 import FloupSchedule from "../models/FloupSchedule";
 import OnCallSetting from "../models/OnCallSetting";
+import PartnerCompany from "../models/PartnerCompany";
+import PartnerLink from "../models/PartnerLink";
 
 // eslint-disable-next-line
 const dbConfig = require("../config/database");
@@ -136,6 +138,8 @@ const models = [
   OnCallSetting
   , Floup
   , FloupSchedule
+  , PartnerCompany
+  , PartnerLink
 ];
 
 sequelize.addModels(models);

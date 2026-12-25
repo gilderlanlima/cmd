@@ -56,7 +56,7 @@ interface ContactData {
   isGroup: boolean;
 }
 
-const createContact = async (
+export const createContact = async (
   whatsappId: number | undefined,
   companyId: number | undefined,
   newContact: string,

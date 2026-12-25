@@ -51,12 +51,15 @@ import callRoutes from "./callRoutes";
 import companyKanbanRoutes from "./companyKanbanRoutes";
 import onCallSettingRoutes from "./onCallSettingRoutes";
 import systemUpdateRoutes from "./systemUpdateRoutes";
+import partnerRoutes from "./partnerRoutes";
 import floupApp from "../plugins/floup";
 
 import ChatController from "../controllers/ChatController";
 
 const routes = Router();
 
+// Antes de qualquer roteador que aplique isAuth na raiz.
+routes.use(partnerRoutes);
 routes.use(userRoutes);
 routes.use("/auth", authRoutes);
 routes.use("/api/messages", apiRoutes);
