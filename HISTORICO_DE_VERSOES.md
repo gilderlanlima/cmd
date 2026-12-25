@@ -2,6 +2,14 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.3.24
+
+- `fix: importa Pagination de @material-ui/lab na tela de Campanhas`
+
+Corrige o build do frontend em instalacao nova: a tela de Campanhas importava
+Pagination de @material-ui/core (que nao a exporta na 4.x) e o build deixava
+de gerar o index.html. Agora vem de @material-ui/lab, como na tela de Relatorios.
+
 ## 3.3.23
 
 - `193a347` - `style: substitui icones do menu e barra superior pelo set Lucide`
