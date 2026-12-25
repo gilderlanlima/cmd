@@ -53,6 +53,16 @@ class PartnerCompany extends Model<PartnerCompany> {
   @Column(DataType.TEXT)
   lastError: string;
 
+  /** pending | managed | client */
+  @Column
+  accessMode: string;
+
+  @Column
+  clientEmail: string;
+
+  @Column
+  activatedAt: Date;
+
   @CreatedAt
   createdAt: Date;
 

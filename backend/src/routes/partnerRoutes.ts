@@ -29,6 +29,7 @@ partnerRoutes.post("/partner/public/:token/start", PartnerController.iniciarCone
 // Painel do CRM
 partnerRoutes.get("/bolsoos/painel", isAuth, isSuper, PartnerController.painel);
 partnerRoutes.post("/bolsoos/painel/:id/link", isAuth, isSuper, PartnerController.painelLink);
+partnerRoutes.post("/bolsoos/painel/:id/ativar", isAuth, isSuper, PartnerController.painelAtivar);
 partnerRoutes.post("/bolsoos/painel/:id/desconectar", isAuth, isSuper, PartnerController.painelDesconectar);
 
 export default partnerRoutes;

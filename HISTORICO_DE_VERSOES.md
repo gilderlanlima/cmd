@@ -2,6 +2,16 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.5.0
+
+- `feat: ativar empresa do BolsoOS no CRM e novo visual do painel`
+
+Painel Empresas BolsoOS redesenhado (resumo, situacao, numero formatado, avisos
+legiveis) e botao Ativar empresa com duas opcoes: a plataforma gerencia a conexao,
+ou o cliente recebe conta propria no CRM (e-mail e senha provisoria mostrada uma
+unica vez) e a plataforma deixa de gerenciar. A conexao de WhatsApp e a mesma para
+o BolsoOS e para o CRM.
+
 ## 3.4.4
 
 - `fix: envio de mensagem do BolsoOS falhava por chave estrangeira em TicketTraking`

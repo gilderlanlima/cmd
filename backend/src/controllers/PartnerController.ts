@@ -3,6 +3,7 @@ import fs from "fs";
 import path from "path";
 import { Op } from "sequelize";
 import crypto from "crypto";
+import User from "../models/User";
 import AppError from "../errors/AppError";
 import Company from "../models/Company";
 import Message from "../models/Message";
@@ -303,6 +304,8 @@ export const painel = async (_req: Request, res: Response): Promise<Response> =>
         name: v.company?.name,
         status: whatsapp ? statusDaConexao(whatsapp) : "disconnected",
         phone: whatsapp?.status === "CONNECTED" ? whatsapp.number || null : null,
+        accessMode: v.accessMode,
+        clientEmail: v.clientEmail,
         webhook: Boolean(v.webhookUrl),
         lastEventAt: v.lastEventAt,
         lastError: v.lastError,
@@ -317,6 +320,7 @@ export const painel = async (_req: Request, res: Response): Promise<Response> =>
   return res.json({
     configured: Boolean(process.env.BOLSOOS_PARTNER_KEY),
     apiUrl: (process.env.BACKEND_URL || "").replace(/\/+$/, ""),
+    loginUrl: (process.env.FRONTEND_URL || "").replace(/\/+$/, ""),
     companies: empresas
   });
 };
@@ -329,12 +333,54 @@ const vinculoOuErro = async (id: string): Promise<PartnerCompany> => {
 
 export const painelLink = async (req: Request, res: Response): Promise<Response> => {
   const partner = await vinculoOuErro(req.params.id);
+  if (partner.accessMode === "client") throw new AppError("ERR_CLIENT_OWNED", 403);
   await garantirConexao(partner);
   return res.json({ url: await criarLink(partner.companyId, 24) });
 };
 
 export const painelDesconectar = async (req: Request, res: Response): Promise<Response> => {
   const partner = await vinculoOuErro(req.params.id);
+  if (partner.accessMode === "client") throw new AppError("ERR_CLIENT_OWNED", 403);
   await encerrarSessao(await garantirConexao(partner));
   return res.json({ ok: true });
+};
+
+/**
+ * Ativa a empresa no CRM. "managed": a plataforma gerencia a conexao.
+ * "client": o cliente ganha acesso proprio (e-mail + senha provisoria mostrada uma unica vez)
+ * e a plataforma deixa de gerenciar.
+ */
+export const painelAtivar = async (req: Request, res: Response): Promise<Response> => {
+  const partner = await vinculoOuErro(req.params.id);
+  const mode = String(req.body?.mode || "");
+
+  if (partner.accessMode === "client") {
+    throw new AppError("ERR_ALREADY_CLIENT_OWNED", 409);
+  }
+
+  if (mode === "managed") {
+    await partner.update({ accessMode: "managed", activatedAt: partner.activatedAt || new Date() });
+    return res.json({ accessMode: "managed" });
+  }
+
+  if (mode !== "client") throw new AppError("ERR_INVALID_MODE", 422);
+
+  const email = String(req.body?.email || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new AppError("ERR_INVALID_EMAIL", 422);
+
+  const emUso = await User.findOne({ where: { email } });
+  const admin = await User.findOne({ where: { companyId: partner.companyId, profile: "admin" }, order: [["id", "ASC"]] });
+  if (!admin) throw new AppError("ERR_COMPANY_NOT_FOUND", 404);
+  if (emUso && emUso.id !== admin.id) throw new AppError("ERR_EMAIL_ALREADY_EXISTS", 409);
+
+  const senha = crypto.randomBytes(5).toString("hex");
+  await admin.update({ email, password: senha });
+  await partner.update({ accessMode: "client", clientEmail: email, activatedAt: new Date() });
+
+  return res.json({
+    accessMode: "client",
+    email,
+    password: senha,
+    loginUrl: (process.env.FRONTEND_URL || "").replace(/\/+$/, "")
+  });
 };
