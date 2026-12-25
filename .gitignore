@@ -44,3 +44,4 @@ backend/backups/*
 backend/update-logs/
 frontend/public/socket-admin
 api_transcricao/.space
+update/

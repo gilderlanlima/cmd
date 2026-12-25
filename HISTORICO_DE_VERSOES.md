@@ -2,6 +2,16 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.4.1
+
+- `fix: atualizacao pela tela funciona na instalacao com Docker`
+
+A tela Configuracoes > Atualizacoes dependia de git e systemd no servidor e dava
+erro na instalacao com Docker. Agora, com `SYSTEM_UPDATE_MODE=docker`, as versoes
+vem das releases do GitHub e o botao Atualizar agora aciona um script do servidor
+(build, migracoes e reinicio dos containers). Dockerfiles, script e units do
+systemd entram no repositorio; passo a passo em `docs/atualizacao-docker.md`.
+
 ## 3.4.0
 
 - `feat: painel e API para conectar as empresas do BolsoOS ao CRM`

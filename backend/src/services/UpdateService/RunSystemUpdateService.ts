@@ -6,7 +6,9 @@ import {
   LOG_DIR,
   LOG_FILE,
   STATUS_FILE,
-  UPDATE_SCRIPT
+  UPDATE_SCRIPT,
+  REQUEST_FILE,
+  DOCKER_MODE
 } from "../../config/systemUpdate";
 import { listReleaseTags } from "./CheckForUpdatesService";
 
@@ -64,6 +66,23 @@ export const runSystemUpdate = async (
   const knownTags = await listReleaseTags();
   if (!knownTags.includes(targetTag)) {
     throw new AppError("Versão de destino não encontrada", 400);
+  }
+
+  if (DOCKER_MODE) {
+    // O container nao atualiza a si mesmo: deixa o pedido numa pasta que o servidor
+    // observa (systemd) e o script do servidor faz o build e reinicia os containers.
+    fs.writeFileSync(LOG_FILE, "");
+    fs.writeFileSync(
+      STATUS_FILE,
+      JSON.stringify({
+        running: true,
+        startedAt: new Date().toISOString(),
+        finishedAt: null,
+        exitCode: null
+      })
+    );
+    fs.writeFileSync(REQUEST_FILE, `${targetTag}\n`);
+    return { started: true };
   }
 
   if (!fs.existsSync(UPDATE_SCRIPT)) {

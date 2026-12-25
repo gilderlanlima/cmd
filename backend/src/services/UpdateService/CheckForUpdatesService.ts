@@ -1,6 +1,9 @@
 import { execFile } from "child_process";
 import { promisify } from "util";
-import { REPO_ROOT, BRANCH } from "../../config/systemUpdate";
+import fs from "fs";
+import path from "path";
+import { REPO_ROOT, BRANCH, DOCKER_MODE } from "../../config/systemUpdate";
+import { listGithubChanges, listGithubTags } from "./GithubReleaseService";
 
 const execFileAsync = promisify(execFile);
 
@@ -60,6 +63,10 @@ const isVersionNewer = (a: string, b: string): boolean => {
 
 // Tags de release ordenadas da mais nova para a mais antiga (SemVer).
 export const listReleaseTags = async (limit = 10): Promise<string[]> => {
+  if (DOCKER_MODE) {
+    return listGithubTags(limit);
+  }
+
   const { stdout } = await execFileAsync(
     "git",
     ["tag", "--list", "v*", "--sort=-v:refname"],
@@ -79,7 +86,44 @@ const findTagForVersion = (
   return index === -1 ? null : tags[index];
 };
 
+// Container sem git: a versao instalada e a do package.json empacotado na imagem
+// e as versoes disponiveis vem das tags do GitHub (a tag vX.Y.Z tem a versao X.Y.Z).
+const checkViaGithub = async (): Promise<UpdateCheckResult> => {
+  const { version: currentVersion } = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, "..", "..", "..", "package.json"), "utf-8")
+  );
+  const releaseTags = await listGithubTags(30);
+  const releaseVersions = releaseTags.map(tag => tag.slice(1));
+
+  const latestTag = releaseTags[0] || null;
+  const latestVersion = latestTag ? releaseVersions[0] : currentVersion;
+  const upToDate = !isVersionNewer(latestVersion, currentVersion);
+  const currentTag = findTagForVersion(releaseTags, releaseVersions, currentVersion);
+
+  const changes =
+    !upToDate && latestTag && currentTag
+      ? (await listGithubChanges(currentTag, latestTag))
+          .map(describeChange)
+          .filter((line): line is string => Boolean(line))
+      : [];
+
+  const currentIndex = currentTag ? releaseTags.indexOf(currentTag) : -1;
+  const downgradeOptions: VersionOption[] = (
+    currentIndex === -1
+      ? releaseTags.filter(tag => isVersionNewer(currentVersion, tag.slice(1)))
+      : releaseTags.slice(currentIndex + 1)
+  )
+    .slice(0, 3)
+    .map(tag => ({ tag, version: tag.slice(1) }));
+
+  return { currentVersion, currentTag, latestVersion, latestTag, upToDate, changes, downgradeOptions };
+};
+
 const CheckForUpdatesService = async (): Promise<UpdateCheckResult> => {
+  if (DOCKER_MODE) {
+    return checkViaGithub();
+  }
+
   await execFileAsync(
     "git",
     ["fetch", "origin", BRANCH, "--tags", "--quiet"],

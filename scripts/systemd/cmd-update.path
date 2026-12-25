@@ -1,0 +1,9 @@
+[Unit]
+Description=Observa pedidos de atualizacao do CRM (cmd)
+
+[Path]
+PathExists=/opt/cmd/update/request
+Unit=cmd-update.service
+
+[Install]
+WantedBy=multi-user.target

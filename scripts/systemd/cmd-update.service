@@ -1,0 +1,6 @@
+[Unit]
+Description=Atualiza o CRM (cmd) para a versao pedida na tela de Atualizacoes
+
+[Service]
+Type=oneshot
+ExecStart=/opt/cmd/scripts/update-docker.sh
