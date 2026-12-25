@@ -134,7 +134,7 @@ const ConectarWhatsApp = () => {
   };
 
   const conectado = estado?.status === "connected";
-  const aguardando = escolheu || estado?.status === "qrcode" || estado?.status === "connecting";
+  const aguardando = escolheu;
 
   return (
     <div className={classes.page}>

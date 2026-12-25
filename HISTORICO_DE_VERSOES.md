@@ -2,6 +2,13 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.4.3
+
+- `fix: pagina de conexao sempre pergunta QR Code ou WhatsApp Oficial`
+
+A pagina publica de conexao pulava a escolha quando ja havia um QR gerado.
+Agora a escolha aparece sempre antes do QR Code.
+
 ## 3.4.2
 
 - `fix: build do frontend na atualizacao Docker usa o .env do frontend`
