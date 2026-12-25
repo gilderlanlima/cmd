@@ -2,6 +2,13 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.4.2
+
+- `fix: build do frontend na atualizacao Docker usa o .env do frontend`
+
+O .dockerignore do frontend excluia o .env, que define o endereco do backend e
+desliga o ESLint no build. Agora o .env entra no build.
+
 ## 3.4.1
 
 - `fix: atualizacao pela tela funciona na instalacao com Docker`
