@@ -192,7 +192,7 @@ export const enviarMensagem = async (req: Request, res: Response): Promise<Respo
     throw new AppError("ERR_CONNECTION_NOT_CONNECTED", 409);
   }
 
-  const ticket = await createContact(whatsapp.id, partner.companyId, numero, 0, 0, wbot);
+  const ticket = await createContact(whatsapp.id, partner.companyId, numero, undefined, undefined, wbot);
   let idDaMensagem: string;
 
   if (media?.data) {

@@ -2,6 +2,12 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.4.4
+
+- `fix: envio de mensagem do BolsoOS falhava por chave estrangeira em TicketTraking`
+
+O envio criava o ticket com usuario 0, que nao existe. Agora o ticket nasce sem usuario.
+
 ## 3.4.3
 
 - `fix: pagina de conexao sempre pergunta QR Code ou WhatsApp Oficial`
