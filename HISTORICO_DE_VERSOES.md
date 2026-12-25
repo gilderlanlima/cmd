@@ -2,6 +2,14 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.3.26
+
+- `style: refina o layout do modal de plantonista`
+
+Modal de plantao mais compacto e sobrio: campos, botoes e interruptores em
+tamanho pequeno, espacamentos proporcionais, tipografia menor e mais leve,
+janela mais estreita e botao Cancelar em estilo neutro.
+
 ## 3.3.25
 
 - `style: troca todas as logos e icones pelas da Ideia no Bolso`

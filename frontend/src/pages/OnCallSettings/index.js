@@ -95,77 +95,96 @@ const useStyles = makeStyles((theme) => ({
     backgroundColor: "#F3F4F6",
     color: "#4B5563",
   },
+  dialogPaper: {
+    borderRadius: 12,
+    "& .MuiOutlinedInput-root": { fontSize: 14, borderRadius: 8 },
+    "& .MuiOutlinedInput-input": { fontSize: 14, height: "auto", padding: "10px 12px" },
+    "& .MuiOutlinedInput-inputMarginDense": { paddingTop: 9, paddingBottom: 9 },
+    "& .MuiSelect-outlined.MuiSelect-outlined": { paddingRight: 32 },
+    "& .MuiInputLabel-outlined": { fontSize: 14 },
+    "& .MuiFormLabel-root": { fontSize: 14 },
+    "& .MuiButton-root": { textTransform: "none" },
+  },
   dialogContent: {
     overflowX: "hidden",
-    padding: theme.spacing(3),
+    padding: theme.spacing(2.5, 3),
+    backgroundColor: theme.palette.type === "dark" ? "transparent" : "#FAFBFC",
   },
   dialogHeader: {
     display: "flex",
     alignItems: "center",
-    gap: theme.spacing(2),
-    padding: theme.spacing(2.5, 3),
+    gap: theme.spacing(1.5),
+    padding: theme.spacing(2, 3),
     borderBottom: `1px solid ${theme.palette.divider}`,
   },
   dialogHeaderIcon: {
-    width: 46,
-    height: 46,
-    borderRadius: 14,
+    width: 36,
+    height: 36,
+    borderRadius: 10,
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: theme.palette.type === "dark" ? "rgba(99,102,241,0.18)" : "rgba(79,70,229,0.1)",
     color: theme.palette.primary.main,
     flexShrink: 0,
+    "& svg": { fontSize: 20 },
   },
   dialogHeaderTitle: {
-    fontWeight: 800,
+    fontWeight: 600,
+    fontSize: 17,
     lineHeight: 1.3,
   },
   dialogHeaderSubtitle: {
     marginTop: 2,
+    fontSize: 13,
   },
   sectionCard: {
-    padding: theme.spacing(2.5),
-    borderRadius: 16,
+    padding: theme.spacing(2, 2.5),
+    borderRadius: 10,
     border: `1px solid ${theme.palette.divider}`,
-    marginBottom: theme.spacing(2.5),
+    backgroundColor: theme.palette.background.paper,
+    marginBottom: theme.spacing(2),
+    "&:last-child": { marginBottom: 0 },
   },
   sectionHeading: {
     display: "flex",
     alignItems: "center",
     gap: theme.spacing(1),
-    fontWeight: 700,
-    marginBottom: theme.spacing(2),
+    fontWeight: 600,
+    fontSize: 14,
+    marginBottom: theme.spacing(1.5),
   },
   toggleCard: {
     display: "flex",
     alignItems: "center",
-    gap: theme.spacing(2),
-    padding: theme.spacing(2),
-    borderRadius: 14,
-    background: theme.palette.type === "dark" ? "rgba(99,102,241,0.1)" : "rgba(79,70,229,0.06)",
-    border: `1px solid ${theme.palette.type === "dark" ? "rgba(99,102,241,0.25)" : "rgba(79,70,229,0.15)"}`,
+    gap: theme.spacing(1.5),
+    padding: theme.spacing(1, 1.5),
+    borderRadius: 8,
+    background: theme.palette.type === "dark" ? "rgba(99,102,241,0.1)" : "rgba(79,70,229,0.05)",
+    border: `1px solid ${theme.palette.type === "dark" ? "rgba(99,102,241,0.25)" : "rgba(79,70,229,0.14)"}`,
   },
   toggleCardIcon: {
     color: theme.palette.primary.main,
     display: "flex",
+    "& svg": { fontSize: 20 },
   },
   toggleCardText: {
     flex: 1,
   },
   daysCountChip: {
-    fontWeight: 600,
+    fontWeight: 500,
+    fontSize: 12,
   },
   scheduleRow: {
     display: "flex",
     alignItems: "center",
     flexWrap: "wrap",
-    gap: theme.spacing(2),
-    marginBottom: theme.spacing(1.25),
-    padding: theme.spacing(1.5, 2),
-    borderRadius: 14,
+    gap: theme.spacing(1.5),
+    marginBottom: theme.spacing(0.75),
+    padding: theme.spacing(0.5, 1.5),
+    borderRadius: 8,
     border: `1px solid ${theme.palette.divider}`,
-    background: theme.palette.type === "dark" ? "#132238" : "#F8FBFF",
+    background: theme.palette.type === "dark" ? "#132238" : "#F8FAFC",
     transition: "opacity 0.15s ease",
     "&:last-child": {
       marginBottom: 0,
@@ -177,22 +196,22 @@ const useStyles = makeStyles((theme) => ({
   scheduleDayLabel: {
     display: "flex",
     alignItems: "center",
-    minWidth: 190,
+    minWidth: 160,
     flexShrink: 0,
   },
   scheduleLabel: {
-    fontWeight: 700,
+    fontWeight: 500,
+    fontSize: 14,
   },
   scheduleTimes: {
     display: "flex",
     flex: 1,
-    gap: theme.spacing(2),
+    gap: theme.spacing(1.5),
+    justifyContent: "flex-end",
     flexWrap: "wrap",
-    minWidth: 240,
   },
   scheduleTimeField: {
-    flex: 1,
-    minWidth: 130,
+    width: 130,
   },
 }));
 
@@ -312,13 +331,13 @@ const OnCallSettingModal = ({
   const activeDaysCount = Object.values(form.schedules).filter((s) => s.enabled).length;
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth scroll="paper">
+    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth scroll="paper" classes={{ paper: classes.dialogPaper }}>
       <div className={classes.dialogHeader}>
         <div className={classes.dialogHeaderIcon}>
           <AlarmOnOutlinedIcon />
         </div>
         <div>
-          <Typography variant="h6" className={classes.dialogHeaderTitle}>
+          <Typography component="h2" className={classes.dialogHeaderTitle}>
             {setting?.id ? "Editar plantão" : "Adicionar plantonista"}
           </Typography>
           <Typography
@@ -332,13 +351,13 @@ const OnCallSettingModal = ({
       </div>
       <DialogContent className={classes.dialogContent}>
         <div className={classes.sectionCard}>
-          <Typography variant="subtitle1" className={classes.sectionHeading}>
-            <PersonOutlineOutlinedIcon fontSize="small" color="primary" />
+          <Typography component="h3" className={classes.sectionHeading}>
+            <PersonOutlineOutlinedIcon style={{ fontSize: 18 }} color="primary" />
             Dados do plantonista
           </Typography>
           <Grid container spacing={2}>
-            <Grid item xs={12} md={4}>
-              <FormControl variant="outlined" fullWidth>
+            <Grid item xs={12} sm={6}>
+              <FormControl variant="outlined" size="small" fullWidth>
                 <InputLabel>Usuário</InputLabel>
                 <Select
                   label="Usuário"
@@ -355,9 +374,10 @@ const OnCallSettingModal = ({
                 </Select>
               </FormControl>
             </Grid>
-            <Grid item xs={12} md={4}>
+            <Grid item xs={12} sm={6}>
               <TextField
                 variant="outlined"
+                size="small"
                 label="Telefone"
                 value={form.phone}
                 onChange={(event) =>
@@ -366,9 +386,10 @@ const OnCallSettingModal = ({
                 fullWidth
               />
             </Grid>
-            <Grid item xs={12} md={4}>
+            <Grid item xs={12}>
               <TextField
                 variant="outlined"
+                size="small"
                 label="Intervalo entre notificações (min)"
                 type="number"
                 inputProps={{ min: 1, max: 1440 }}
@@ -384,16 +405,16 @@ const OnCallSettingModal = ({
             </Grid>
           </Grid>
 
-          <Box mt={2.5}>
+          <Box mt={1.5}>
             <div className={classes.toggleCard}>
               <div className={classes.toggleCardIcon}>
                 <NotificationsActiveOutlinedIcon />
               </div>
               <div className={classes.toggleCardText}>
-                <Typography variant="body2" style={{ fontWeight: 700 }}>
+                <Typography variant="body2" style={{ fontWeight: 600, fontSize: 14 }}>
                   Plantão ativo
                 </Typography>
-                <Typography variant="caption" color="textSecondary">
+                <Typography variant="caption" color="textSecondary" style={{ fontSize: 12 }}>
                   Envia notificações ao número configurado quando novas conversas chegarem.
                 </Typography>
               </div>
@@ -403,15 +424,16 @@ const OnCallSettingModal = ({
                   setForm((prev) => ({ ...prev, active: event.target.checked }))
                 }
                 color="primary"
+                size="small"
               />
             </div>
           </Box>
         </div>
 
         <div className={classes.sectionCard}>
-          <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
-            <Typography variant="subtitle1" className={classes.sectionHeading} style={{ marginBottom: 0 }}>
-              <EventNoteOutlinedIcon fontSize="small" color="primary" />
+          <Box display="flex" alignItems="center" justifyContent="space-between" mb={1.5}>
+            <Typography component="h3" className={classes.sectionHeading} style={{ marginBottom: 0 }}>
+              <EventNoteOutlinedIcon style={{ fontSize: 18 }} color="primary" />
               Dias da semana
             </Typography>
             <Typography variant="caption" color="textSecondary" className={classes.daysCountChip}>
@@ -435,6 +457,7 @@ const OnCallSettingModal = ({
                       handleScheduleChange(day.key, "enabled", event.target.checked)
                     }
                     color="primary"
+                    size="small"
                   />
                   <Typography variant="body2" className={classes.scheduleLabel}>
                     {day.label}
@@ -474,16 +497,18 @@ const OnCallSettingModal = ({
         </div>
       </DialogContent>
       <Divider />
-      <DialogActions style={{ padding: 16 }}>
-        <Button onClick={onClose} color="secondary" variant="outlined" disabled={saving}>
+      <DialogActions style={{ padding: "12px 24px" }}>
+        <Button onClick={onClose} size="small" variant="outlined" disabled={saving}>
           Cancelar
         </Button>
         <Button
           onClick={handleSubmit}
           color="primary"
           variant="contained"
+          size="small"
+          disableElevation
           disabled={saving}
-          startIcon={saving ? <CircularProgress size={18} color="inherit" /> : <AlarmOnOutlinedIcon />}
+          startIcon={saving ? <CircularProgress size={16} color="inherit" /> : <AlarmOnOutlinedIcon style={{ fontSize: 18 }} />}
         >
           {setting?.id ? "Salvar" : "Adicionar"}
         </Button>
