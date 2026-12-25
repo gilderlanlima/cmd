@@ -9,6 +9,7 @@ import Message from "../../models/Message";
 import PartnerCompany from "../../models/PartnerCompany";
 import PartnerLink from "../../models/PartnerLink";
 import Plan from "../../models/Plan";
+import Ticket from "../../models/Ticket";
 import User from "../../models/User";
 import Whatsapp from "../../models/Whatsapp";
 import CreateWhatsAppService from "../WhatsappService/CreateWhatsAppService";
@@ -251,15 +252,22 @@ export const notificar = async (
   }
 };
 
-const parceiroPorEmpresa = new Map<number, { partner: PartnerCompany | null; ate: number }>();
+const parceiroPorConexao = new Map<number, { partner: PartnerCompany | null; ate: number }>();
 
-const parceiroDaEmpresa = async (companyId: number): Promise<PartnerCompany | null> => {
-  const guardado = parceiroPorEmpresa.get(companyId);
+const parceiroDaConexao = async (whatsappId: number): Promise<PartnerCompany | null> => {
+  const guardado = parceiroPorConexao.get(whatsappId);
   if (guardado && guardado.ate > Date.now()) return guardado.partner;
 
-  const partner = await PartnerCompany.findOne({ where: { companyId } });
-  parceiroPorEmpresa.set(companyId, { partner, ate: Date.now() + 60_000 });
+  const partner = await PartnerCompany.findOne({ where: { whatsappId } });
+  parceiroPorConexao.set(whatsappId, { partner, ate: Date.now() + 60_000 });
   return partner;
+};
+
+// A conexao pode estar na empresa do cliente ou na da plataforma: o vinculo e pela conexao do ticket.
+const parceiroDaMensagem = async (message: Message): Promise<PartnerCompany | null> => {
+  if (!message.ticketId) return null;
+  const ticket = await Ticket.findByPk(message.ticketId, { attributes: ["whatsappId"] });
+  return ticket?.whatsappId ? parceiroDaConexao(ticket.whatsappId) : null;
 };
 
 /** Avisa o BolsoOS da conexão, dos recibos e das respostas, sem nunca atrapalhar o CRM. */
@@ -286,7 +294,7 @@ export const registrarAvisos = (): void => {
     try {
       if (message.fromMe || !message.body || !message.contactId) return;
 
-      const partner = await parceiroDaEmpresa(message.companyId);
+      const partner = await parceiroDaMensagem(message);
       if (!partner) return;
 
       const contato = await Contact.findByPk(message.contactId);
@@ -307,7 +315,7 @@ export const registrarAvisos = (): void => {
       if (!message.fromMe || !message.changed("ack")) return;
       if (message.ack !== 2 && message.ack !== 3) return;
 
-      const partner = await parceiroDaEmpresa(message.companyId);
+      const partner = await parceiroDaMensagem(message);
       if (!partner) return;
 
       await notificar(partner, message.ack >= 3 ? "message.read" : "message.delivered", {

@@ -10,7 +10,8 @@ import Message from "../models/Message";
 import PartnerCompany from "../models/PartnerCompany";
 import Plan from "../models/Plan";
 import Whatsapp from "../models/Whatsapp";
-import { getWbot } from "../libs/wbot";
+import { getWbot, removeWbot } from "../libs/wbot";
+import Ticket from "../models/Ticket";
 import logger from "../utils/logger";
 import DeleteBaileysService from "../services/BaileysServices/DeleteBaileysService";
 import { StartWhatsAppSession } from "../services/WbotServices/StartWhatsAppSession";
@@ -50,12 +51,12 @@ const sessaoAtiva = (whatsappId: number): boolean => {
 };
 
 /** O pareamento só termina quando a pessoa lê o QR: não se espera por ele aqui. */
-const iniciarSessao = async (whatsapp: Whatsapp, companyId: number) => {
+const iniciarSessao = async (whatsapp: Whatsapp) => {
   if (whatsapp.status === "CONNECTED" || (sessaoAtiva(whatsapp.id) && whatsapp.status !== "DISCONNECTED")) {
     return;
   }
   await whatsapp.update({ session: "" });
-  StartWhatsAppSession(whatsapp, companyId).catch(error =>
+  StartWhatsAppSession(whatsapp, whatsapp.companyId).catch(error =>
     logger.error(error, "[BolsoOS] falha ao iniciar a sessão")
   );
 };
@@ -70,6 +71,47 @@ const encerrarSessao = async (whatsapp: Whatsapp) => {
     // Sem sessão ativa: só resta marcar como desconectada.
   }
   await whatsapp.update({ status: "DISCONNECTED", qrcode: "", number: "" });
+};
+
+/** Contagem de mensagens enviadas no mes pela conexao (nao pela empresa, que pode mudar). */
+const mensagensDoMes = async (whatsappId: number | null): Promise<number> => {
+  if (!whatsappId) return 0;
+  const inicioDoMes = new Date();
+  inicioDoMes.setDate(1);
+  inicioDoMes.setHours(0, 0, 0, 0);
+  return Message.count({
+    where: { fromMe: true, createdAt: { [Op.gte]: inicioDoMes } },
+    include: [{ model: Ticket, as: "ticket", attributes: [], where: { whatsappId }, required: true }]
+  });
+};
+
+/**
+ * Leva a conexao para outra empresa do CRM (a da plataforma ou a do cliente). Uma sessao
+ * ativa e reiniciada na empresa nova sem pedir o QR de novo (a autenticacao fica guardada).
+ */
+const moverConexao = async (whatsapp: Whatsapp, destinoCompanyId: number, nome: string): Promise<void> => {
+  if (whatsapp.companyId === destinoCompanyId) return;
+
+  const ativa = sessaoAtiva(whatsapp.id);
+  if (ativa) {
+    const antigo = getWbot(whatsapp.id);
+    antigo.ev.removeAllListeners("connection.update");
+    await removeWbot(whatsapp.id, false);
+    try {
+      antigo.ws.close();
+    } catch {
+      // Ja fechada.
+    }
+  }
+
+  await whatsapp.update({ companyId: destinoCompanyId, name: nome, isDefault: false });
+
+  if (ativa) {
+    const atual = await Whatsapp.findByPk(whatsapp.id);
+    StartWhatsAppSession(atual, destinoCompanyId).catch(error =>
+      logger.error(error, "[BolsoOS] falha ao reiniciar a sessao apos mover a conexao")
+    );
+  }
 };
 
 /* ---------- Chave do parceiro ---------- */
@@ -98,26 +140,13 @@ export const girarChaveDaEmpresa = async (req: Request, res: Response): Promise<
 
 export const empresa = async (req: Request, res: Response): Promise<Response> => {
   const { partner } = req as ComParceiro;
-  const company = await Company.findByPk(partner.companyId, {
-    include: [{ model: Plan, as: "plan" }]
-  });
-  const inicioDoMes = new Date();
-  inicioDoMes.setDate(1);
-  inicioDoMes.setHours(0, 0, 0, 0);
-
-  const mensagens = await Message.count({
-    where: {
-      companyId: partner.companyId,
-      fromMe: true,
-      createdAt: { [Op.gte]: inicioDoMes }
-    }
-  });
+  const company = await Company.findByPk(partner.companyId);
 
   return res.json({
     name: company?.name,
     subscriptions: [{ planName: "CRM BolsoOS" }],
     limits: null,
-    usage: { monthMessages: mensagens }
+    usage: { monthMessages: await mensagensDoMes(partner.whatsappId) }
   });
 };
 
@@ -138,7 +167,7 @@ export const mostrarConexao = async (req: Request, res: Response): Promise<Respo
 export const iniciarConexao = async (req: Request, res: Response): Promise<Response> => {
   const { partner } = req as ComParceiro;
   const whatsapp = await conexaoDaEmpresa(partner, req.params.id);
-  await iniciarSessao(whatsapp, partner.companyId);
+  await iniciarSessao(whatsapp);
   return res.json(dadosDaConexao(whatsapp));
 };
 
@@ -193,11 +222,11 @@ export const enviarMensagem = async (req: Request, res: Response): Promise<Respo
     throw new AppError("ERR_CONNECTION_NOT_CONNECTED", 409);
   }
 
-  const ticket = await createContact(whatsapp.id, partner.companyId, numero, undefined, undefined, wbot);
+  const ticket = await createContact(whatsapp.id, whatsapp.companyId, numero, undefined, undefined, wbot);
   let idDaMensagem: string;
 
   if (media?.data) {
-    const pasta = path.resolve(__dirname, "..", "..", "public", `company${partner.companyId}`);
+    const pasta = path.resolve(__dirname, "..", "..", "public", `company${whatsapp.companyId}`);
     fs.mkdirSync(pasta, { recursive: true });
     const nome = `${Date.now()}-${path.basename(String(media.filename || "arquivo"))}`;
     const caminho = path.join(pasta, nome);
@@ -245,8 +274,9 @@ export const enviarMensagem = async (req: Request, res: Response): Promise<Respo
 
 export const mostrarMensagem = async (req: Request, res: Response): Promise<Response> => {
   const { partner } = req as ComParceiro;
+  const whatsapp = await garantirConexao(partner);
   const mensagem = await Message.findOne({
-    where: { wid: req.params.id, companyId: partner.companyId }
+    where: { wid: req.params.id, companyId: whatsapp.companyId }
   });
   if (!mensagem) throw new AppError("ERR_MESSAGE_NOT_FOUND", 404);
 
@@ -278,7 +308,7 @@ export const conexaoPublica = async (req: Request, res: Response): Promise<Respo
 export const iniciarConexaoPublica = async (req: Request, res: Response): Promise<Response> => {
   const partner = await empresaOuErro(req.params.token);
   const whatsapp = await garantirConexao(partner);
-  await iniciarSessao(whatsapp, partner.companyId);
+  await iniciarSessao(whatsapp);
   return res.json({ status: statusDaConexao(whatsapp) });
 };
 
@@ -293,10 +323,6 @@ export const painel = async (_req: Request, res: Response): Promise<Response> =>
   const empresas = await Promise.all(
     vinculos.map(async v => {
       const whatsapp = v.whatsappId ? await Whatsapp.findByPk(v.whatsappId) : null;
-      const inicioDoMes = new Date();
-      inicioDoMes.setDate(1);
-      inicioDoMes.setHours(0, 0, 0, 0);
-
       return {
         id: v.id,
         companyId: v.companyId,
@@ -310,9 +336,8 @@ export const painel = async (_req: Request, res: Response): Promise<Response> =>
         lastEventAt: v.lastEventAt,
         lastError: v.lastError,
         createdAt: v.createdAt,
-        messagesMonth: await Message.count({
-          where: { companyId: v.companyId, fromMe: true, createdAt: { [Op.gte]: inicioDoMes } }
-        })
+        messagesMonth: await mensagensDoMes(v.whatsappId),
+        connectionCompanyId: whatsapp?.companyId
       };
     })
   );
@@ -359,6 +384,8 @@ export const painelAtivar = async (req: Request, res: Response): Promise<Respons
   }
 
   if (mode === "managed") {
+    const company = await Company.findByPk(partner.companyId);
+    await moverConexao(await garantirConexao(partner), req.user.companyId, `BolsoOS - ${company?.name || partner.externalId}`.slice(0, 60));
     await partner.update({ accessMode: "managed", activatedAt: partner.activatedAt || new Date() });
     return res.json({ accessMode: "managed" });
   }
@@ -374,6 +401,7 @@ export const painelAtivar = async (req: Request, res: Response): Promise<Respons
   if (emUso && emUso.id !== admin.id) throw new AppError("ERR_EMAIL_ALREADY_EXISTS", 409);
 
   const senha = crypto.randomBytes(5).toString("hex");
+  await moverConexao(await garantirConexao(partner), partner.companyId, "BolsoOS");
   await admin.update({ email, password: senha });
   await partner.update({ accessMode: "client", clientEmail: email, activatedAt: new Date() });
 

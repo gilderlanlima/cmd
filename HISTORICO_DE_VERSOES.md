@@ -2,6 +2,15 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.5.1
+
+- `feat: empresa gerenciada leva a conexao para a conta da plataforma`
+
+Ao ativar uma empresa do BolsoOS como "Eu gerencio a conexao", a conexao de WhatsApp
+passa a aparecer em Conexoes da empresa de quem ativou (conta master), com tickets e
+mensagens ali. Ao criar a conta do cliente, a conexao volta para a empresa dele.
+Uma sessao ja conectada e reiniciada sem pedir o QR de novo.
+
 ## 3.5.0
 
 - `feat: ativar empresa do BolsoOS no CRM e novo visual do painel`
