@@ -66,7 +66,7 @@ const messages = {
       },
       dashboard: {
         filters: "Filtros",
-        filter: "FILTRAR ",
+        filter: "Filtrar",
         tabs: {
           indicators: "Indicadores",
           assessments: "NPS",
@@ -251,7 +251,7 @@ const messages = {
           add: "Adicionar Conexão",
           disconnect: "desconectar",
           tryAgain: "Tentar novamente",
-          qrcode: "QR CODE",
+          qrcode: "QR Code",
           newQr: "Novo QR CODE",
           closedImported: "Fechar todos os tickets Importados",
           preparing: "Preparando mensagens para importação",
@@ -461,7 +461,7 @@ const messages = {
         menu: {
           importYourPhone: "Importar do aparelho padrão",
           importToExcel: "Importar / Exportar do Excel",
-          importexport: "IMPORTAR / EXPORTAR",
+          importexport: "Importar / Exportar",
         },
       },
       forwardMessage: {
@@ -832,7 +832,7 @@ const messages = {
         },
       },
       ticketsManager: {
-        questionCloseTicket: "VOCÊ DESEJA FECHAR TODOS OS TICKETS?",
+        questionCloseTicket: "Você deseja fechar todos os tickets?",
         yes: "SIM",
         not: "NÃO",
         buttons: {
@@ -1028,7 +1028,7 @@ const messages = {
       },
       messagesAPI: {
         title: "API",
-        toSend: "ENVIAR",
+        toSend: "Enviar",
         textMessage: {
           number: "Número",
           body: "Mensagem",
@@ -1599,9 +1599,9 @@ const messages = {
       },
       tags: {
         title: "Tags",
-        addColumns: "+ ADICIONAR COLUNAS",
-        search: "BUSCAR",
-        seeTicket: "VER TICKET",
+        addColumns: "+ Adicionar colunas",
+        search: "Buscar",
+        seeTicket: "Ver ticket",
         confirmationModal: {
           deleteTitle: "Você tem certeza que quer excluir esta Tag?",
           deleteMessage: "Esta ação não pode ser revertida.",
@@ -1626,7 +1626,7 @@ const messages = {
       tagsKanban: {
         title: "Lanes",
         laneDefault: "Em aberto",
-        backToKanban: "VOLTAR PARA O KANBAN",
+        backToKanban: "Voltar para o Kanban",
 
         confirmationModal: {
           deleteTitle: "Você tem certeza que quer excluir esta Lane?",
@@ -1974,7 +1974,7 @@ const messages = {
       momentsUser: {
         services: "Atendimentos:",
         pending: "Pendentes",
-        noqueue: "SEM FILA",
+        noqueue: "Sem fila",
       },
       campaignsPhrase: {
         campaignsFlow: "Fluxo de Campanhas",
@@ -1989,7 +1989,7 @@ const messages = {
         selectAConnection: " Selecione uma Conexão",
         chooseAStream: " Escolha um fluxo",
         status: " Status",
-        cancel: "CANCELAR",
+        cancel: "Cancelar",
         createCampaign: "CRIAR CAMPANHA ",
         saveCampaign: "Salvar Campanha",
       },

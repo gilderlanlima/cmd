@@ -144,39 +144,40 @@ const App = () => {
               'Arial',
               'sans-serif',
             ].join(','),
-            h1: {
-              fontWeight: 700,
-              letterSpacing: '-0.025em',
-            },
-            h2: {
-              fontWeight: 700,
-              letterSpacing: '-0.025em',
-            },
-            h3: {
-              fontWeight: 600,
-              letterSpacing: '-0.025em',
-            },
-            h4: {
-              fontWeight: 600,
-              letterSpacing: '-0.025em',
-            },
-            h5: {
-              fontWeight: 600,
-              letterSpacing: '-0.025em',
-            },
-            h6: {
-              fontWeight: 600,
-              letterSpacing: '-0.025em',
-            },
+            // Escala unica de tamanhos: todas as telas herdam daqui.
+            fontSize: 14,
+            h1: { fontWeight: 600, fontSize: '1.75rem', letterSpacing: '-0.02em' },
+            h2: { fontWeight: 600, fontSize: '1.5rem', letterSpacing: '-0.02em' },
+            h3: { fontWeight: 600, fontSize: '1.25rem', letterSpacing: '-0.015em' },
+            h4: { fontWeight: 600, fontSize: '1.125rem', letterSpacing: '-0.01em' },
+            h5: { fontWeight: 600, fontSize: '1rem', letterSpacing: '-0.01em' },
+            h6: { fontWeight: 600, fontSize: '0.9375rem', letterSpacing: '-0.005em' },
+            subtitle1: { fontSize: '0.9375rem', fontWeight: 500 },
+            subtitle2: { fontSize: '0.8125rem', fontWeight: 600 },
+            body1: { fontSize: '0.875rem' },
+            body2: { fontSize: '0.8125rem' },
+            caption: { fontSize: '0.75rem' },
+            overline: { fontSize: '0.6875rem', letterSpacing: '0.06em' },
             button: {
               fontWeight: 600,
+              fontSize: '0.8125rem',
               textTransform: 'none',
-              letterSpacing: '0.025em',
+              letterSpacing: '0.01em',
             },
           },
 
           shape: {
             borderRadius: 8, // Bordas arredondadas mas não excessivas
+          },
+          // Controles compactos por padrao (as telas ainda podem pedir outro tamanho).
+          props: {
+            MuiTextField: { size: "small" },
+            MuiFormControl: { size: "small" },
+            MuiButton: { size: "small", disableElevation: true },
+            MuiSwitch: { size: "small" },
+            MuiCheckbox: { size: "small" },
+            MuiRadio: { size: "small" },
+            MuiTable: { size: "small" },
           },
           overrides: {
             MuiCssBaseline: {
@@ -214,21 +215,70 @@ const App = () => {
                 borderRadius: 8,
                 textTransform: 'none',
                 fontWeight: 600,
-                letterSpacing: '0.025em',
-                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                '&:hover': {
-                  transform: 'translateY(-1px)',
-                },
-                '&:active': {
-                  transform: 'translateY(0)',
-                }
+                fontSize: '0.8125rem',
+                letterSpacing: '0.01em',
+                lineHeight: 1.5,
+                padding: '6px 14px',
+                transition: 'background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease',
               },
+              sizeSmall: { padding: '5px 12px', fontSize: '0.8125rem' },
+              sizeLarge: { padding: '8px 20px', fontSize: '0.875rem' },
+              outlined: { padding: '5px 13px' },
               contained: {
-                boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
+                boxShadow: 'none',
                 '&:hover': {
-                  boxShadow: '0 4px 8px rgba(0, 0, 0, 0.15)',
+                  boxShadow: '0 2px 6px rgba(0, 0, 0, 0.14)',
                 }
               }
+            },
+
+            // ---- Padrao de controles (altura, fonte e respiro iguais em todo o sistema) ----
+            MuiOutlinedInput: {
+              root: { fontSize: '0.875rem', borderRadius: 8 },
+              input: { padding: '10px 12px' },
+              inputMarginDense: { paddingTop: 9, paddingBottom: 9 },
+              multiline: { padding: 0 },
+            },
+            MuiInputBase: {
+              root: { fontSize: '0.875rem' },
+            },
+            MuiInputLabel: {
+              root: { fontSize: '0.875rem' },
+              outlined: { fontSize: '0.875rem' },
+            },
+            MuiFormHelperText: {
+              root: { fontSize: '0.75rem', marginTop: 4 },
+            },
+            MuiSelect: {
+              outlined: { paddingRight: 32 },
+            },
+            MuiFormControlLabel: {
+              label: { fontSize: '0.875rem' },
+            },
+            MuiDialogTitle: {
+              root: { padding: '16px 24px' },
+            },
+            MuiDialogContent: {
+              root: { padding: '16px 24px' },
+            },
+            MuiDialogActions: {
+              root: { padding: '12px 24px' },
+            },
+            MuiListItemText: {
+              primary: { fontSize: '0.875rem' },
+              secondary: { fontSize: '0.8125rem' },
+            },
+            MuiMenuItem: {
+              root: { fontSize: '0.875rem', minHeight: 36 },
+            },
+            MuiToolbar: {
+              dense: { minHeight: 44 },
+            },
+            MuiFab: {
+              root: { boxShadow: '0 2px 6px rgba(0, 0, 0, 0.14)' },
+            },
+            MuiAvatar: {
+              root: { fontSize: '0.9rem' },
             },
 
             MuiContainer: {
@@ -321,7 +371,9 @@ const App = () => {
               root: {
                 textTransform: 'none',
                 fontWeight: 600,
-                letterSpacing: '0.025em',
+                fontSize: '0.8125rem',
+                minHeight: 44,
+                letterSpacing: '0.01em',
                 borderRadius: '8px 8px 0 0',
                 transition: 'all 0.3s ease',
                 '&:hover': {
@@ -365,13 +417,23 @@ const App = () => {
                 borderBottom: mode === "light"
                   ? "1px solid #eef0f5"
                   : "1px solid #333",
+                padding: '10px 14px',
+                fontSize: '0.8125rem',
               },
+              sizeSmall: { padding: '8px 12px' },
               head: {
-                fontWeight: 700,
-                fontSize: '0.78rem',
+                fontWeight: 600,
+                fontSize: '0.75rem',
                 letterSpacing: '0.03em',
                 textTransform: 'uppercase',
+                whiteSpace: 'nowrap',
                 color: mode === "light" ? "#6b7280" : "#9ca3af",
+              },
+            },
+            MuiAutocomplete: {
+              inputRoot: {
+                '&[class*="MuiOutlinedInput-root"]': { padding: '0 9px' },
+                '&[class*="MuiOutlinedInput-root"] .MuiAutocomplete-input': { padding: '10px 4px' },
               },
             },
             MuiTableRow: {

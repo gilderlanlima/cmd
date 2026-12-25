@@ -132,11 +132,14 @@ const useStyles = makeStyles((theme) => ({
     minHeight: 0,
     display: "flex",
     flexDirection: "column",
-    gap: theme.spacing(1),
-    padding: theme.spacing(1),
+    gap: theme.spacing(2),
+    padding: theme.spacing(2.5),
     boxSizing: "border-box",
+    [theme.breakpoints.down("md")]: {
+      padding: theme.spacing(2),
+    },
     [theme.breakpoints.down("sm")]: {
-      padding: theme.spacing(0.5),
+      padding: theme.spacing(1.5),
     },
   },
   mainPaper: {
@@ -145,7 +148,7 @@ const useStyles = makeStyles((theme) => ({
     padding: theme.spacing(1),
     overflowY: "auto",
     overflowX: "hidden",
-    borderRadius: 14,
+    borderRadius: 12,
     boxShadow: "0 1px 3px rgba(0, 0, 0, 0.06)",
     ...theme.scrollbarStyles,
   },

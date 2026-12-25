@@ -86,14 +86,16 @@ const useStyles = makeStyles((theme) => ({
   mainPaperTable: {
     flex: 1,
     overflow: "auto",
-    height: "68vh",
+    maxHeight: "calc(100vh - 340px)",
+    minHeight: 160,
+    borderRadius: 12,
     ...theme.scrollbarStylesSoftBig,
   },
   mainPaperFilter: {
     flex: 1,
-    overflow: "auto",
-    height: "20vh",
-    ...theme.scrollbarStylesSoftBig,
+    overflow: "visible",
+    padding: theme.spacing(2),
+    borderRadius: 12,
   },
   mainHeaderBlock: {
     [theme.breakpoints.down("md")]: {
@@ -633,8 +635,7 @@ const Reports = () => {
         style={{ display: "flex" }}
       >
         <Paper className={classes.mainPaperFilter}>
-          <div style={{ paddingTop: "15px" }} />
-          <Grid container spacing={1}>
+          <Grid container spacing={2}>
             <Grid item xs={12} md={3} xl={3}>
               {renderContactAutocomplete()}
             </Grid>
@@ -650,7 +651,7 @@ const Reports = () => {
             {/* <Grid item xs={12} md={4} xl={4}>
               <TagsFilter onFiltered={handleSelectedTags} />
             </Grid> */}
-            <Grid item xs={12} md={3} xl={3} style={{ marginTop: "-13px" }}>
+            <Grid item xs={12} md={3} xl={3}>
               <QueueSelectCustom
                 selectedQueueIds={queueIds}
                 onChange={(values) => setQueueIds(values)}
@@ -690,7 +691,7 @@ const Reports = () => {
               xs={12}
               sm={3}
               md={3}
-              style={{ display: "flex", justifyContent: "center" }}
+              style={{ display: "flex", alignItems: "center", gap: 8 }}
             >
               <FormControlLabel
                 control={

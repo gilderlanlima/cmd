@@ -17,9 +17,8 @@ const packageVersion = require("../../../package.json").version;
 const useStyles = makeStyles((theme) => ({
   banner: {
     position: "fixed",
-    top: 64,
-    left: "50%",
-    transform: "translateX(-50%)",
+    bottom: 20,
+    right: 20,
     zIndex: theme.zIndex.drawer + 2,
     borderRadius: 20,
     boxShadow: "0 2px 8px rgba(0,0,0,0.15)",

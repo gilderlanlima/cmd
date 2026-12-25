@@ -2,6 +2,15 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.3.27
+
+- `style: padroniza tamanho, espacamento e fonte em todo o CRM`
+
+Tema global com escala tipografica unica, campos, botoes, tabelas, abas e dialogos
+em tamanho pequeno e espacamentos consistentes. Cabecalho de pagina e titulos
+alinhados, aviso de nova versao movido para o canto inferior, filtros e tabela de
+Relatorios reorganizados, textos em caixa alta normalizados.
+
 ## 3.3.26
 
 - `style: refina o layout do modal de plantonista`
