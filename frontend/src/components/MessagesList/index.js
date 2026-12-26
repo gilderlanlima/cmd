@@ -1451,7 +1451,7 @@ const shouldBlurMessages = ticketStatus === "pending" && user.allowSeeMessagesIn
   {messagesList.length > 0 ? renderMessages() : []}
 </div>
 
-      {(channel !== "whatsapp" && channel !== undefined) && (
+      {channel === "whatsapp_oficial" && (
         <div
           style={{
             width: "100%",

@@ -2,6 +2,12 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.8.1
+
+- `fix: aviso das 24h da Meta so aparece no WhatsApp Oficial`
+
+O aviso deixou de aparecer no Web Chat e nas demais conexoes.
+
 ## 3.8.0
 
 - `feat: Web Chat pede avaliacao ao encerrar o atendimento`
