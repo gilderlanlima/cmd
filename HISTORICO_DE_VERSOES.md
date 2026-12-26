@@ -2,6 +2,12 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.15.1
+
+- `fix: carteira so de fila falhava por coluna obrigatoria no banco`
+
+Nova migracao torna o atendente da carteira opcional de fato. Corrige o pedido de teste do site, a carteira so por fila e as acoes rapidas.
+
 ## 3.15.0
 
 - `feat: pedido de teste do site entra na carteira da fila BOLSOOS`
