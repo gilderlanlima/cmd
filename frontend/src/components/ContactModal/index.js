@@ -269,14 +269,12 @@ const ContactModal = ({ open, onClose, contactId, initialValues, onSave }) => {
 						const wallet = data.contactWallets[0].wallet;
 						const queue = data.contactWallets[0].queue;
 
-						setSelectedUser({
-							id: wallet.id,
-							name: wallet.name,
-						});
-						setSelectedQueue(queue.id);
+						// Carteira so de fila: sem atendente responsavel.
+						setSelectedUser(wallet ? { id: wallet.id, name: wallet.name } : null);
+						setSelectedQueue(queue ? queue.id : null);
 
 						// Atualiza as filas disponíveis no campo de seleção
-						setQueues([{ id: queue.id, name: queue.name }]);
+						setQueues(queue ? [{ id: queue.id, name: queue.name }] : []);
 					} else {
 						// Limpa os valores quando não há contactWallets
 						setSelectedUser(null);
@@ -341,10 +339,10 @@ const ContactModal = ({ open, onClose, contactId, initialValues, onSave }) => {
 
 			if (!selectedUser && !selectedQueue) {
 			  await api.delete(`/contacts/wallet/${contactId}`);
-			} else if (selectedUser && selectedQueue) {
+			} else if (selectedQueue) {
 			  await api.put(`/contacts/wallet/${contactId}`, {
 				wallets: {
-				  userId: selectedUser.id,
+				  userId: selectedUser ? selectedUser.id : null,
 				  queueId: selectedQueue,
 				},
 			  });
@@ -357,10 +355,10 @@ const ContactModal = ({ open, onClose, contactId, initialValues, onSave }) => {
 	  
 			const { data } = await api.post("/contacts", contactData);
 	  
-			if (data.id && selectedUser && selectedQueue) {
+			if (data.id && selectedQueue) {
 			  await api.put(`/contacts/wallet/${data.id}`, {
 				wallets: {
-				  userId: selectedUser.id,
+				  userId: selectedUser ? selectedUser.id : null,
 				  queueId: selectedQueue,
 				},
 			  });
@@ -516,7 +514,7 @@ const ContactModal = ({ open, onClose, contactId, initialValues, onSave }) => {
 								<div className={classes.secao}>
 									<div className={classes.secaoTitulo}>{i18n.t("contactModal.form.assignWallet")}</div>
 									<div className={classes.secaoAjuda}>
-										O atendente escolhido passa a cuidar deste cliente na fila indicada.
+										Escolha só a fila para o time inteiro cuidar deste cliente (ex.: pós-vendas), ou também um atendente para o cliente ser só dele.
 									</div>
 									<Grid container spacing={2}>
 										<Grid xs={12} sm={6} item>
@@ -537,7 +535,6 @@ const ContactModal = ({ open, onClose, contactId, initialValues, onSave }) => {
 												onChange={(e, novo) => {
 													setSelectedUser(novo);
 													if (!novo) {
-														setSelectedQueue("");
 														return;
 													}
 													const filas = novo.queues?.length ? novo.queues : allQueues;
@@ -560,7 +557,7 @@ const ContactModal = ({ open, onClose, contactId, initialValues, onSave }) => {
 												renderInput={(params) => (
 													<TextField
 														{...params}
-														label="Atendente responsável"
+														label="Atendente (opcional)"
 														placeholder="Digite para filtrar"
 														variant="outlined"
 														InputProps={{
@@ -577,7 +574,7 @@ const ContactModal = ({ open, onClose, contactId, initialValues, onSave }) => {
 											/>
 										</Grid>
 										<Grid xs={12} sm={6} item>
-											<FormControl variant="outlined" size="small" fullWidth disabled={!selectedUser}>
+											<FormControl variant="outlined" size="small" fullWidth>
 												<InputLabel>Fila da carteira</InputLabel>
 												<Select
 													value={selectedQueue || ""}
@@ -585,6 +582,9 @@ const ContactModal = ({ open, onClose, contactId, initialValues, onSave }) => {
 													label="Fila da carteira"
 													MenuProps={{ style: { zIndex: 10010 } }}
 												>
+													<MenuItem value="">
+														<em>Nenhuma (sem carteira)</em>
+													</MenuItem>
 													{filasDisponiveis.map((queue) => (
 														<MenuItem key={queue.id} value={queue.id}>
 															{queue.name}

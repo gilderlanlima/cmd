@@ -2,6 +2,12 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.13.0
+
+- `feat: carteira de cliente so por fila ou por atendente`
+
+A carteira do contato pode ser de uma fila inteira (ex.: time de pos-vendas) ou de um atendente em uma fila. Carteira so de fila entra pendente na fila do time, sem atendente fixo, e os atendentes da fila veem esses contatos. Carteira com atendente continua como antes. Requer migracao do banco (walletId opcional).
+
 ## 3.12.0
 
 - `fix: horario das mensagens no fuso do Brasil e permissoes do usuario em interruptores`

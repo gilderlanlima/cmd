@@ -223,7 +223,21 @@ const FindOrCreateTicketService = async (
       })
 
       try {
-        if (wallets?.walletId && wallets?.queueId) {
+        if (wallets?.queueId && !wallets?.walletId) {
+          // Carteira so de fila: o ticket entra pendente na fila do time, sem atendente fixo.
+          ticketData.status = (!isImported && !isNil(settings.enableLGPD)
+            && openAsLGPD && !groupContact) ?
+            "lgpd" :
+            (whatsapp.groupAsTicket === "enabled" || !groupContact) ?
+              "pending" :
+              "group";
+          ticketData.queueId = wallets.queueId;
+          ticketData.isBot = false;
+          ticketData.startBot = false;
+          ticketData.useIntegration = false;
+          ticketData.integrationId = null;
+          ticketData.isGroup = groupContact ? true : false;
+        } else if (wallets?.walletId && wallets?.queueId) {
           const userId = contactWallet.wallets[0].id
 
           if (wallets && wallets?.id) {

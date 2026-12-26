@@ -83,7 +83,7 @@ const buildWhereCondition = async ({
         whereCondition,
         {
           id: {
-            [Op.in]: Sequelize.literal(`(SELECT "contactId" FROM "ContactWallets" WHERE "walletId" = ${userId} AND "companyId" = ${companyId})`)
+            [Op.in]: Sequelize.literal(`(SELECT "contactId" FROM "ContactWallets" WHERE "companyId" = ${companyId} AND ("walletId" = ${userId} OR ("walletId" IS NULL AND "queueId" IN (SELECT "queueId" FROM "UserQueues" WHERE "userId" = ${userId}))))`)
           }
         }
       ]

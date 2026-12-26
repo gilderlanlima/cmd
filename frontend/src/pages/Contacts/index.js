@@ -1004,7 +1004,9 @@ const Contacts = () => {
                             padding: "3px 10px",
                           }}
                         >
-                          {contact.contactWallets[0].wallet?.name || "Usuário não encontrado"}
+                          {contact.contactWallets[0].wallet
+                            ? contact.contactWallets[0].wallet.name
+                            : `Fila ${contact.contactWallets[0].queue?.name || ""}`.trim()}
                         </span>
                       ) : (
                         <span style={{ color: "#94A3B8", fontSize: "0.8rem" }}>Não atribuído</span>

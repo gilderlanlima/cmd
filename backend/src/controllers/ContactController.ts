@@ -608,8 +608,12 @@ export const updateContactWallet = async (
   const {contactId} = req.params;
   const {companyId} = req.user;
 
-  const userId = wallets.userId;
+  const userId = wallets.userId || null;
   const queueId = wallets.queueId;
+
+  if (!queueId) {
+    throw new AppError("ERR_WALLET_QUEUE_REQUIRED", 400);
+  }
 
   const contact = await UpdateContactWalletsService({
     userId,

@@ -38,7 +38,7 @@ const ListUserQueueImmediateService = async (
       // Buscar a carteira ativa para esta fila
       const activeWallet = ticket.contact.contactWallets.find(wallet => wallet.queueId === queueId);
       
-      if (activeWallet) {
+      if (activeWallet && activeWallet.walletId) {
         console.log(
           `[IMMEDIATE RANDOMIZATION][ticket:${ticketId}] Contato possui carteira definida, atribuindo automaticamente`,
           { 
