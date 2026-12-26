@@ -50,6 +50,9 @@ export const widgetScript = `(function () {
     '.m{max-width:80%;padding:8px 12px;border-radius:12px;font-size:14px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word}' +
     '.m.them{background:#fff;color:#1f2937;align-self:flex-start;border-bottom-left-radius:4px}' +
     '.note{align-self:center;font-size:12px;color:#6b7280;background:#e9ecf1;border-radius:10px;padding:4px 12px;margin:4px 0}' +
+    '.rate{align-self:center;background:#fff;border-radius:12px;padding:10px 14px;text-align:center;font-size:13px;color:#374151;box-shadow:0 1px 3px rgba(0,0,0,.08)}' +
+    '.stars{display:flex;justify-content:center;gap:4px;margin-top:6px}' +
+    '.star{background:none;border:0;cursor:pointer;padding:2px;color:#cbd5e1;line-height:0}.star.on{color:#f59e0b}' +
     '.m.me{color:#fff;align-self:flex-end;border-bottom-right-radius:4px}' +
     '.form{display:flex;gap:8px;padding:10px;border-top:1px solid #e5e7eb;background:#fff}' +
     '.form input{flex:1;border:1px solid #d1d5db;border-radius:20px;padding:9px 14px;font-size:14px;outline:none}' +
@@ -103,6 +106,36 @@ export const widgetScript = `(function () {
     list.scrollTop = list.scrollHeight;
   }
 
+  var STAR = '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
+  function rateBox(ticketId) {
+    var box = document.createElement("div");
+    box.className = "rate";
+    box.innerHTML = '<div>Como foi o atendimento?</div><div class="stars"></div>';
+    var stars = box.querySelector(".stars");
+    var btns = [];
+    function paintStars(n) { btns.forEach(function (b, i) { b.className = "star" + (i < n ? " on" : ""); }); }
+    for (var i = 1; i <= 5; i++) {
+      (function (n) {
+        var b = document.createElement("button");
+        b.type = "button"; b.innerHTML = STAR; b.setAttribute("aria-label", n + " de 5");
+        b.onmouseenter = function () { paintStars(n); };
+        b.onmouseleave = function () { paintStars(0); };
+        b.onclick = function () {
+          api("/rating", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ visitorId: store.id, ticketId: ticketId, rating: n })
+          }).then(function () { box.textContent = "Obrigado pela sua avaliacao!"; })
+            .catch(function () { box.textContent = "Nao foi possivel enviar a avaliacao."; });
+        };
+        btns.push(b); stars.appendChild(b);
+      })(i);
+    }
+    var list = $("list");
+    list.appendChild(box);
+    list.scrollTop = list.scrollHeight;
+  }
+
   function showChat() {
     $("name").style.display = "none";
     $("list").style.display = "flex";
@@ -122,6 +155,7 @@ export const widgetScript = `(function () {
         seen[m.id] = true;
         if (m.kind === "closed") {
           note("Atendimento encerrado em " + fmt(m.createdAt));
+          if (!m.rated) rateBox(m.ticketId);
           return;
         }
         lastId = Math.max(lastId, m.id);

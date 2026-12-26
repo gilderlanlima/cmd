@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import AppError from "../errors/AppError";
 import Whatsapp from "../models/Whatsapp";
 import {
+  avaliarAtendimento,
   conexaoDoToken,
   gerarTokenDoCanal,
   atualizarDadosDoVisitante,
@@ -57,6 +58,14 @@ export const listar = async (req: Request, res: Response): Promise<Response> => 
     }).catch(() => undefined);
   }
   return res.json({ messages: await mensagensDoVisitante(whatsapp, visitorId, depoisDe) });
+};
+
+export const avaliar = async (req: Request, res: Response): Promise<Response> => {
+  const whatsapp = await conexaoDoToken(req.params.token);
+  limitarTaxa(`rate:${req.ip}:${whatsapp.id}`, 10);
+  const visitorId = validarVisitante(req.body?.visitorId);
+  await avaliarAtendimento(whatsapp, visitorId, Number(req.body?.ticketId), Number(req.body?.rating));
+  return res.json({ ok: true });
 };
 
 /* ---------- Painel (atendente logado) ---------- */

@@ -6,6 +6,7 @@ import ContactCustomField from "../../models/ContactCustomField";
 import Message from "../../models/Message";
 import Ticket from "../../models/Ticket";
 import TicketTraking from "../../models/TicketTraking";
+import UserRating from "../../models/UserRating";
 import Whatsapp from "../../models/Whatsapp";
 import FindOrCreateTicketService from "../TicketServices/FindOrCreateTicketService";
 import CreateMessageService from "../MessageServices/CreateMessageService";
@@ -191,7 +192,7 @@ export const mensagensDoVisitante = async (whatsapp: Whatsapp, visitorId: string
     limit: 100
   });
 
-  const itens: { id: number | string; body: string; fromMe: boolean; kind: string; createdAt: Date }[] =
+  const itens: { id: number | string; body: string; fromMe: boolean; kind: string; createdAt: Date; ticketId?: number; rated?: boolean }[] =
     mensagens.map(m => ({
       id: m.id,
       body: m.body,
@@ -205,13 +206,24 @@ export const mensagensDoVisitante = async (whatsapp: Whatsapp, visitorId: string
   const tracking = fechados.length
     ? await TicketTraking.findAll({ where: { ticketId: { [Op.in]: fechados.map(t => t.id) } } })
     : [];
+  const avaliados = fechados.length
+    ? await UserRating.findAll({ where: { ticketId: { [Op.in]: fechados.map(t => t.id) } }, attributes: ["ticketId"] })
+    : [];
   fechados.forEach(t => {
     const quando =
       tracking
         .filter(tr => tr.ticketId === t.id && (tr.finishedAt || tr.closedAt))
         .map(tr => tr.finishedAt || tr.closedAt)
         .sort((x, y) => new Date(y).getTime() - new Date(x).getTime())[0] || t.updatedAt;
-    itens.push({ id: `closed-${t.id}`, body: "", fromMe: true, kind: "closed", createdAt: new Date(quando) });
+    itens.push({
+      id: `closed-${t.id}`,
+      body: "",
+      fromMe: true,
+      kind: "closed",
+      createdAt: new Date(quando),
+      ticketId: t.id,
+      rated: avaliados.some(a => a.ticketId === t.id)
+    });
   });
 
   return itens.sort((x, y) => new Date(x.createdAt).getTime() - new Date(y.createdAt).getTime());
@@ -232,4 +244,37 @@ export const registrarRespostaDoAtendente = async (ticket: Ticket, body: string)
     }
   });
   await ticket.update({ lastMessage: body });
+};
+
+/** Avaliacao do atendimento pelo visitante (1 a 5 estrelas, gravada na escala 0-10 do CRM). */
+export const avaliarAtendimento = async (
+  whatsapp: Whatsapp,
+  visitorId: string,
+  ticketId: number,
+  estrelas: number
+): Promise<void> => {
+  const nota = Math.round(Number(estrelas));
+  if (!(nota >= 1 && nota <= 5)) throw new AppError("ERR_WEBCHAT_RATING", 400);
+
+  const contact = await Contact.findOne({
+    where: { companyId: whatsapp.companyId, number: `wc${visitorId}` },
+    attributes: ["id"]
+  });
+  const ticket = contact
+    ? await Ticket.findOne({ where: { id: Number(ticketId) || 0, contactId: contact.id, whatsappId: whatsapp.id } })
+    : null;
+  if (!ticket || ticket.status !== "closed") throw new AppError("ERR_WEBCHAT_RATING", 400);
+
+  if (await UserRating.findOne({ where: { ticketId: ticket.id } })) return;
+
+  await UserRating.create({
+    ticketId: ticket.id,
+    companyId: ticket.companyId,
+    userId: ticket.userId || null,
+    rate: nota * 2
+  } as any);
+  await TicketTraking.update(
+    { rated: true, ratingAt: new Date() },
+    { where: { ticketId: ticket.id } }
+  );
 };

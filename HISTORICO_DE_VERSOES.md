@@ -2,6 +2,13 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.8.0
+
+- `feat: Web Chat pede avaliacao ao encerrar o atendimento`
+
+Ao encerrar o ticket, o chat do visitante mostra "Como foi o atendimento?" com 5 estrelas.
+A nota entra nas avaliacoes do CRM (escala 0 a 10) e marca o atendimento como avaliado.
+
 ## 3.7.2
 
 - `fix: Web Chat atualiza nome com empresa e WhatsApp ao abrir a pagina`

@@ -10,6 +10,7 @@ webchatPublicRoutes.get("/widget.js", WebchatController.widget);
 webchatPublicRoutes.get("/:token/config", WebchatController.config);
 webchatPublicRoutes.post("/:token/messages", WebchatController.enviar);
 webchatPublicRoutes.get("/:token/messages", WebchatController.listar);
+webchatPublicRoutes.post("/:token/rating", WebchatController.avaliar);
 
 export const webchatAdminRoutes = express.Router();
 webchatAdminRoutes.get("/whatsapp/:whatsappId/webchat-code", isAuth, WebchatController.codigoDeInstalacao);
