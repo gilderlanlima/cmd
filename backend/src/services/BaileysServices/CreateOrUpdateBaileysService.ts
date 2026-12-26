@@ -7,7 +7,17 @@ interface Request {
   chats?: Chat[];
 }
 
-const createOrUpdateBaileysService = async ({
+// Uma gravacao por vez para cada conexao: varios "contacts.upsert" seguidos criavam uma linha por contato.
+const filas = new Map<number, Promise<unknown>>();
+
+const createOrUpdateBaileysService = (dados: Request): Promise<Baileys> => {
+  const anterior = filas.get(dados.whatsappId) ?? Promise.resolve();
+  const atual = anterior.catch(() => undefined).then(() => gravarBaileys(dados));
+  filas.set(dados.whatsappId, atual);
+  return atual;
+};
+
+const gravarBaileys = async ({
   whatsappId,
   contacts,
   chats,

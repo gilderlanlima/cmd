@@ -25,7 +25,7 @@ const App = () => {
   const appColorLocalStorage =
     localStorage.getItem("primaryColorLight") ||
     localStorage.getItem("primaryColorDark") ||
-    "#065183";
+    "#134BF5";
   const appNameLocalStorage =
     localStorage.getItem("appName") || "CRM Ideia no Bolso";
   const prefersDarkMode = useMediaQuery("(prefers-color-scheme: dark)");
@@ -521,7 +521,7 @@ const App = () => {
   useEffect(() => {
     getPublicSetting("primaryColorLight")
       .then((color) => {
-        setPrimaryColorLight(color || "#0000FF");
+        setPrimaryColorLight(color || "#134BF5");
       })
       .catch((error) => {
         console.log("Error reading setting", error);

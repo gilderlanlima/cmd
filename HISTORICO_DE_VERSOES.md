@@ -2,6 +2,12 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.10.1
+
+- `fix: importacao de contatos do aparelho e cores da marca`
+
+A importacao do aparelho padrao lia apenas um contato; agora junta todos os contatos da conexao, e a gravacao deixou de criar uma linha por contato. O azul do sistema passou a ser o azul da logo (#134BF5).
+
 ## 3.10.0
 
 - `feat: andamento da atualizacao na tela e e-mail no Web Chat`

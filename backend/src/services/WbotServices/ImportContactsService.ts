@@ -5,7 +5,7 @@ import { getWbot } from "../../libs/wbot";
 import Contact from "../../models/Contact";
 import Whatsapp from "../../models/Whatsapp";
 import logger from "../../utils/logger";
-import ShowBaileysService from "../BaileysServices/ShowBaileysService";
+import Baileys from "../../models/Baileys";
 import CreateOrUpdateContactServiceForImport from "../ContactServices/CreateOrUpdateContactServiceForImport";
 import { isString, isArray } from "lodash";
 import path from "path";
@@ -75,8 +75,13 @@ const readContactsFromFile = async (companyId: number): Promise<PhoneContact[]> 
 
 const readContactsFromBaileys = async (whatsappId: number): Promise<PhoneContact[]> => {
   try {
-    const baileysData = await ShowBaileysService(whatsappId);
-    return normalizePhoneContacts(baileysData.contacts);
+    // Versoes antigas gravaram varias linhas por conexao: junta os contatos de todas, sem repetir.
+    const linhas = await Baileys.findAll({ where: { whatsappId }, attributes: ["contacts"] });
+    const porId = new Map<string, PhoneContact>();
+    linhas.forEach(linha => {
+      normalizePhoneContacts(linha.contacts).forEach(c => porId.set(c.id, c));
+    });
+    return Array.from(porId.values());
   } catch (error) {
     logger.warn(`[IMPORT CONTACTS] Cache do Baileys ainda indisponível para conexão ${whatsappId}: ${error.message}`);
     return [];

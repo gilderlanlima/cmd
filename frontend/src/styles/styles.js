@@ -1,10 +1,10 @@
 
 export const colorBack = () => {
-  return "#065183";
+  return "#134BF5";
 };
 
 export const colorPrimary = () => {
-  return "#065183";
+  return "#134BF5";
 };
 
 export const colorIconesMenu = () => {
@@ -24,7 +24,7 @@ export const colorBackgroundTable = () => {
 };
 
 export const colorLineTable = () => {
-  return "#065183";
+  return "#134BF5";
 };
 
 export const colorLineTableHover = () => {
