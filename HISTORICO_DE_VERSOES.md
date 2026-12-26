@@ -2,6 +2,12 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.14.0
+
+- `feat: acoes rapidas para contatos selecionados`
+
+Ao selecionar varios contatos aparece o menu Acoes rapidas: atrelar a carteira (fila e, se quiser, atendente), remover da carteira e desativar ou reativar o chat automatico, tudo de uma vez.
+
 ## 3.13.0
 
 - `feat: carteira de cliente so por fila ou por atendente`

@@ -37,6 +37,7 @@ import BlockUnblockContactService from "../services/ContactServices/BlockUnblock
 import {ImportContactsService} from "../services/ContactServices/ImportContactsService";
 import NumberSimpleListService from "../services/ContactServices/NumberSimpleListService";
 import CreateOrUpdateContactServiceForImport from "../services/ContactServices/CreateOrUpdateContactServiceForImport";
+import BulkUpdateContactsService from "../services/ContactServices/BulkUpdateContactsService";
 import UpdateContactWalletsService from "../services/ContactServices/UpdateContactWalletsService";
 import DeleteContactWalletService from "../services/ContactServices/DeleteContactWalletService";
 import ListWalletsService from "../services/ContactServices/ListWalletsService";
@@ -745,6 +746,40 @@ export const searchMessages = async (
       error: "Erro interno do servidor"
     });
   }
+};
+
+export const bulkUpdate = async (
+  req: Request,
+  res: Response
+): Promise<Response> => {
+  const { contactIds, action, queueId, userId } = req.body;
+  const { companyId } = req.user;
+
+  if (!Array.isArray(contactIds) || contactIds.length === 0) {
+    throw new AppError("Selecione ao menos um contato", 400);
+  }
+  if (contactIds.length > 1000) {
+    throw new AppError("No máximo 1000 contatos por vez", 400);
+  }
+  if (!["set-wallet", "remove-wallet", "disable-bot", "enable-bot"].includes(action)) {
+    throw new AppError("Ação inválida", 400);
+  }
+
+  const ids = contactIds.map((id: any) => Number(id)).filter((id: number) => id > 0);
+  const updated = await BulkUpdateContactsService({
+    contactIds: ids,
+    companyId,
+    action,
+    queueId,
+    userId
+  });
+
+  const io = getIO();
+  io.of(String(companyId)).emit(`company-${companyId}-contact`, {
+    action: "reload"
+  });
+
+  return res.status(200).json({ updated });
 };
 
 export const bulkDelete = async (

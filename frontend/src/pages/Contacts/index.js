@@ -41,6 +41,7 @@ import api from "../../services/api";
 import TableRowSkeleton from "../../components/TableRowSkeleton";
 import ContactModal from "../../components/ContactModal";
 import ConfirmationModal from "../../components/ConfirmationModal/";
+import ContactBulkActions from "../../components/ContactBulkActions";
 import ContactDeleteConfirmModal from "../../components/ContactDeleteConfirmModal";
 
 import { i18n } from "../../translate/i18n";
@@ -732,6 +733,11 @@ const Contacts = () => {
           {/* Botões de ação em lote */}
           {isAnyContactSelected && (
             <div className={classes.bulkActions}>
+              <ContactBulkActions
+                contactIds={Array.from(selectedContacts)}
+                disabled={selectAllMode || selectedContacts.size === 0}
+                onDone={() => setTimeout(() => history.go(0), 800)}
+              />
               <Tooltip title={selectAllMode ? "Excluir todos os contatos" : "Excluir contatos selecionados"}>
                 <Button
                   variant="contained"

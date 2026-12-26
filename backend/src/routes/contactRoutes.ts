@@ -9,6 +9,7 @@ import * as ImportPhoneContactsController from "../controllers/ImportPhoneContac
 const contactRoutes = express.Router();
 const upload = multer(uploadConfig);
 contactRoutes.post("/contacts/bulk-delete", isAuth, ContactController.bulkDelete);
+contactRoutes.post("/contacts/bulk-update", isAuth, ContactController.bulkUpdate);
 contactRoutes.delete("/contacts/all", isAuth, ContactController.deleteAll);
 contactRoutes.post("/contacts/import", isAuth, ImportPhoneContactsController.store);
 contactRoutes.get("/contacts/:contactId/participants", isAuth, ContactController.getGroupParticipants);
