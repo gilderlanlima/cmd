@@ -16,6 +16,8 @@ const TAG_FORMAT = /^v\d+\.\d+\.\d+$/;
 
 interface UpdateStatus {
   running: boolean;
+  tag?: string | null;
+  waiting?: boolean;
   startedAt: string | null;
   finishedAt: string | null;
   exitCode: number | null;
@@ -37,7 +39,15 @@ export const getUpdateStatus = (): UpdateStatus => {
       exitCode: null
     };
   }
-  return JSON.parse(fs.readFileSync(STATUS_FILE, "utf-8"));
+  const status: UpdateStatus = JSON.parse(fs.readFileSync(STATUS_FILE, "utf-8"));
+  // Pedido gravado e ainda nao pego pelo script do servidor.
+  status.waiting = status.running && fs.existsSync(REQUEST_FILE);
+  // shortcut: atualizacao "rodando" ha mais de 40 min e tratada como travada para nao bloquear novas tentativas.
+  if (status.running && status.startedAt && Date.now() - new Date(status.startedAt).getTime() > 40 * 60 * 1000) {
+    status.running = false;
+    status.waiting = false;
+  }
+  return status;
 };
 
 export const getUpdateLog = (maxLines = 300): string => {
@@ -76,6 +86,7 @@ export const runSystemUpdate = async (
       STATUS_FILE,
       JSON.stringify({
         running: true,
+        tag: targetTag,
         startedAt: new Date().toISOString(),
         finishedAt: null,
         exitCode: null

@@ -36,13 +36,13 @@ export const enviar = async (req: Request, res: Response): Promise<Response> => 
   const whatsapp = await conexaoDoToken(req.params.token);
   limitarTaxa(`${req.ip}:${whatsapp.id}`);
   const visitorId = validarVisitante(req.body?.visitorId);
-  const { id } = await receberDoVisitante(
+  const { id, ticketId } = await receberDoVisitante(
     whatsapp,
     visitorId,
-    { name: req.body?.name, phone: req.body?.phone, company: req.body?.company },
+    { name: req.body?.name, phone: req.body?.phone, company: req.body?.company, email: req.body?.email },
     req.body?.body
   );
-  return res.json({ id });
+  return res.json({ id, ticketId });
 };
 
 export const listar = async (req: Request, res: Response): Promise<Response> => {
@@ -50,11 +50,12 @@ export const listar = async (req: Request, res: Response): Promise<Response> => 
   limitarTaxa(`get:${req.ip}:${whatsapp.id}`, 120);
   const visitorId = validarVisitante(req.query.visitorId);
   const depoisDe = Number(req.query.after) || 0;
-  if (req.query.name || req.query.company || req.query.phone) {
+  if (req.query.name || req.query.company || req.query.phone || req.query.email) {
     await atualizarDadosDoVisitante(whatsapp, visitorId, {
       name: String(req.query.name || ""),
       phone: String(req.query.phone || ""),
-      company: String(req.query.company || "")
+      company: String(req.query.company || ""),
+      email: String(req.query.email || "")
     }).catch(() => undefined);
   }
   return res.json({ messages: await mensagensDoVisitante(whatsapp, visitorId, depoisDe) });

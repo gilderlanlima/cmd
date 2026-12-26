@@ -2,6 +2,12 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.10.0
+
+- `feat: andamento da atualizacao na tela e e-mail no Web Chat`
+
+Configuracoes > Atualizacoes mostra barra de progresso, etapas (baixar, construir, banco, reiniciar), tempo e resultado, e reabre mostrando o andamento se a tela for recarregada. Atualizacao travada ha mais de 40 min deixa de bloquear novas tentativas. O Web Chat aceita o e-mail do visitante e devolve o numero do atendimento.
+
 ## 3.9.0
 
 - `feat: Web Chat mostra o atendente que aceitou e aplica negrito`

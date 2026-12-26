@@ -4,7 +4,9 @@ import {
   Box,
   Button,
   Chip,
+  CircularProgress,
   Divider,
+  LinearProgress,
   List,
   ListItem,
   ListItemText,
@@ -18,6 +20,8 @@ import {
   Refresh,
   History,
   Warning,
+  ErrorOutline,
+  RadioButtonUnchecked,
 } from "@material-ui/icons";
 import { toast } from "react-toastify";
 
@@ -58,6 +62,18 @@ const useStyles = makeStyles((theme) => ({
     overflowY: "auto",
     borderRadius: theme.spacing(0.5),
   },
+  progresso: {
+    marginTop: theme.spacing(2),
+    padding: theme.spacing(2),
+    borderRadius: 12,
+    border: `1px solid ${theme.palette.divider}`,
+  },
+  etapa: {
+    display: "flex",
+    alignItems: "center",
+    gap: theme.spacing(1),
+    padding: theme.spacing(0.5, 0),
+  },
   downgradeSection: {
     marginTop: theme.spacing(3),
   },
@@ -90,6 +106,27 @@ const useStyles = makeStyles((theme) => ({
   },
 }));
 
+// Etapas do script do servidor (scripts/update-docker.sh), reconhecidas pelas linhas do log.
+const ETAPAS = [
+  { chave: "baixar", rotulo: "Baixando a nova versão", marca: "atualizando para" },
+  { chave: "build", rotulo: "Construindo o sistema", marca: "build das imagens" },
+  { chave: "banco", rotulo: "Atualizando o banco de dados", marca: "migracoes do banco" },
+  { chave: "reiniciar", rotulo: "Reiniciando o sistema", marca: "reiniciando containers" },
+];
+
+const etapaAtual = (log) => {
+  let atual = -1;
+  ETAPAS.forEach((e, i) => {
+    if ((log || "").includes(e.marca)) atual = i;
+  });
+  return atual;
+};
+
+const duracao = (ms) => {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  return `${Math.floor(s / 60)}min ${String(s % 60).padStart(2, "0")}s`;
+};
+
 const SystemUpdate = () => {
   const classes = useStyles();
   const [loadingCheck, setLoadingCheck] = useState(false);
@@ -97,6 +134,9 @@ const SystemUpdate = () => {
   const [pendingTarget, setPendingTarget] = useState(null);
   const [status, setStatus] = useState(null);
   const pollRef = useRef(null);
+  const [offline, setOffline] = useState(false);
+  const [agora, setAgora] = useState(Date.now());
+  const [terminou, setTerminou] = useState(null);
 
   const handleCheck = async () => {
     setLoadingCheck(true);
@@ -112,18 +152,30 @@ const SystemUpdate = () => {
   };
 
   const pollStatus = () => {
+    if (pollRef.current) clearInterval(pollRef.current);
     pollRef.current = setInterval(async () => {
+      setAgora(Date.now());
       try {
         const { data } = await api.get("/system-update/status");
+        setOffline(false);
         setStatus(data);
         if (!data.running) {
           clearInterval(pollRef.current);
-          handleCheck();
+          pollRef.current = null;
+          setTerminou(data.exitCode === 0 ? "ok" : "erro");
+          if (data.exitCode === 0) {
+            toast.success("Atualização concluída. Recarregando a página...");
+            setTimeout(() => window.location.reload(), 3000);
+          } else {
+            toast.error("A atualização falhou. Veja o registro abaixo.");
+            handleCheck();
+          }
         }
       } catch (err) {
-        clearInterval(pollRef.current);
+        // O backend reinicia no fim da atualização: continua tentando ate voltar.
+        setOffline(true);
       }
-    }, 3000);
+    }, 2500);
   };
 
   const handleApply = async () => {
@@ -133,6 +185,8 @@ const SystemUpdate = () => {
     try {
       await api.post("/system-update/apply", { targetTag: tag });
       toast.success("Atualização iniciada. Isso pode reiniciar o sistema.");
+      setTerminou(null);
+      setStatus({ running: true, waiting: true, tag, startedAt: new Date().toISOString(), log: "" });
       pollStatus();
     } catch (err) {
       toast.error(
@@ -143,6 +197,14 @@ const SystemUpdate = () => {
 
   useEffect(() => {
     handleCheck();
+    // Reabrir a tela durante uma atualização mostra o andamento em vez de um botão parado.
+    api
+      .get("/system-update/status")
+      .then(({ data }) => {
+        setStatus(data);
+        if (data.running) pollStatus();
+      })
+      .catch(() => {});
     return () => {
       if (pollRef.current) clearInterval(pollRef.current);
     };
@@ -262,6 +324,84 @@ const SystemUpdate = () => {
                 </Button>
               </div>
             ))}
+          </Box>
+        )}
+
+        {status && (status.running || status.startedAt) && (
+          <Box className={classes.progresso}>
+            {(() => {
+              const passo = etapaAtual(status.log);
+              const falhou = !status.running && status.exitCode !== 0 && status.exitCode !== null;
+              const feito = !status.running && status.exitCode === 0;
+              const pct = feito ? 100 : status.running ? Math.max(5, ((passo + 1) / (ETAPAS.length + 1)) * 100) : 0;
+              const fim = status.finishedAt ? new Date(status.finishedAt).getTime() : agora;
+              return (
+                <>
+                  <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
+                    <Typography variant="subtitle2">
+                      {status.running
+                        ? `Atualizando${status.tag ? ` para ${status.tag.replace("v", "")}` : ""}...`
+                        : feito
+                        ? "Atualização concluída"
+                        : falhou
+                        ? "A atualização falhou"
+                        : "Última atualização"}
+                    </Typography>
+                    {status.startedAt && (
+                      <Typography variant="caption" color="textSecondary">
+                        {duracao(fim - new Date(status.startedAt).getTime())}
+                      </Typography>
+                    )}
+                  </Box>
+                  <LinearProgress
+                    variant="determinate"
+                    value={pct}
+                    color={falhou ? "secondary" : "primary"}
+                  />
+                  <Box mt={1.5}>
+                    {status.running && status.waiting && passo < 0 && (
+                      <Typography variant="body2" color="textSecondary">
+                        Pedido enviado. Aguardando o servidor iniciar a atualização...
+                      </Typography>
+                    )}
+                    {ETAPAS.map((e, i) => {
+                      const concluida = feito || i < passo;
+                      const emAndamento = status.running && i === passo;
+                      const erro = falhou && i === passo;
+                      return (
+                        <Box key={e.chave} className={classes.etapa}>
+                          {concluida ? (
+                            <CheckCircle fontSize="small" style={{ color: "#16a34a" }} />
+                          ) : emAndamento ? (
+                            <CircularProgress size={18} />
+                          ) : erro ? (
+                            <ErrorOutline fontSize="small" color="error" />
+                          ) : (
+                            <RadioButtonUnchecked fontSize="small" color="disabled" />
+                          )}
+                          <Typography
+                            variant="body2"
+                            color={concluida || emAndamento || erro ? "textPrimary" : "textSecondary"}
+                          >
+                            {e.rotulo}
+                          </Typography>
+                        </Box>
+                      );
+                    })}
+                    {offline && (
+                      <Typography variant="body2" color="textSecondary" style={{ marginTop: 8 }}>
+                        O sistema está reiniciando. Esta tela volta sozinha em instantes.
+                      </Typography>
+                    )}
+                    {terminou === "ok" && (
+                      <Typography variant="body2" style={{ marginTop: 8, color: "#16a34a" }}>
+                        Tudo certo! A página vai recarregar para carregar a nova versão.
+                      </Typography>
+                    )}
+                  </Box>
+                </>
+              );
+            })()}
           </Box>
         )}
 

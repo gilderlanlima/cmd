@@ -22,7 +22,7 @@ if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
 fi
 
 STARTED="$(date -Iseconds)"
-printf '{"running":true,"startedAt":"%s","finishedAt":null,"exitCode":null}\n' "$STARTED" > "$STATUS"
+printf '{"running":true,"tag":"%s","startedAt":"%s","finishedAt":null,"exitCode":null}\n' "$TAG" "$STARTED" > "$STATUS"
 : > "$LOG"
 
 {
@@ -39,5 +39,5 @@ printf '{"running":true,"startedAt":"%s","finishedAt":null,"exitCode":null}\n' "
 CODE=$?
 
 echo "=== $(date -Iseconds) - finalizado com codigo $CODE ===" >> "$LOG"
-printf '{"running":false,"startedAt":"%s","finishedAt":"%s","exitCode":%s}\n' "$STARTED" "$(date -Iseconds)" "$CODE" > "$STATUS"
+printf '{"running":false,"tag":"%s","startedAt":"%s","finishedAt":"%s","exitCode":%s}\n' "$TAG" "$STARTED" "$(date -Iseconds)" "$CODE" > "$STATUS"
 exit "$CODE"

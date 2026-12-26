@@ -52,6 +52,7 @@ export interface DadosDoVisitante {
   name?: string;
   phone?: string;
   company?: string;
+  email?: string;
 }
 
 const limpar = (v: unknown, max: number): string => String(v || "").replace(/\s+/g, " ").trim().slice(0, max);
@@ -75,6 +76,7 @@ const contatoDoVisitante = async (
   const nome = limpar(dados.name, 60);
   const empresa = limpar(dados.company, 80);
   const telefone = String(dados.phone || "").replace(/\D/g, "");
+  const email = limpar(dados.email, 120).toLowerCase();
   if (telefone && (telefone.length < 10 || telefone.length > 15)) throw new AppError("ERR_WEBCHAT_PHONE", 400);
 
   // O nome mostrado na lista de atendimentos ja traz a empresa, quando o site a informa.
@@ -91,11 +93,13 @@ const contatoDoVisitante = async (
       isGroup: false,
       companyId: whatsapp.companyId,
       channel: "webchat",
-      whatsappId: whatsapp.id
+      whatsappId: whatsapp.id,
+      ...(email ? { email } : {})
     } as any);
   } else if (nomeExibido && contact.name !== nomeExibido) {
     await contact.update({ name: nomeExibido });
   }
+  if (email && contact.email !== email) await contact.update({ email });
 
   await gravarInfo(contact.id, "WhatsApp", telefone);
   await gravarInfo(contact.id, "Empresa", empresa);
@@ -122,7 +126,7 @@ export const receberDoVisitante = async (
   visitorId: string,
   dados: DadosDoVisitante,
   texto: string
-): Promise<{ id: number }> => {
+): Promise<{ id: number; ticketId: number }> => {
   const body = String(texto || "").trim().slice(0, 2000);
   if (!body) throw new AppError("ERR_WEBCHAT_EMPTY", 400);
 
@@ -167,7 +171,7 @@ export const receberDoVisitante = async (
   });
   await ticket.update({ lastMessage: body });
 
-  return { id: message.id };
+  return { id: message.id, ticketId: ticket.id };
 };
 
 export const mensagensDoVisitante = async (whatsapp: Whatsapp, visitorId: string, depoisDe: number) => {
