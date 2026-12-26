@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { makeStyles, TextField, Grid } from "@material-ui/core";
-import { Formik, Form, FastField, FieldArray } from "formik";
+import { makeStyles, TextField, Grid, Button } from "@material-ui/core";
+import { Formik, Form, Field } from "formik";
 import { isArray } from "lodash";
 import NumberFormat from "react-number-format";
 import ButtonWithSpinner from "../ButtonWithSpinner";
@@ -28,8 +28,41 @@ const useStyles = makeStyles((theme) => ({
   },
   buttonContainer: {
     textAlign: "right",
-    padding: theme.spacing(1),
+    padding: theme.spacing(2, 0, 1),
   },
+  topo: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: theme.spacing(2),
+    flexWrap: "wrap",
+    marginBottom: theme.spacing(2),
+  },
+  ajuda: { fontSize: 13, color: theme.palette.text.secondary },
+  dia: {
+    borderRadius: 12,
+    border: `1px solid ${theme.palette.divider}`,
+    padding: theme.spacing(1.5, 2, 2),
+    height: "100%",
+  },
+  diaNome: {
+    fontWeight: 700,
+    fontSize: 14,
+    color: theme.palette.primary.main,
+    marginBottom: theme.spacing(1.5),
+  },
+  turno: { marginBottom: theme.spacing(1.5), "&:last-child": { marginBottom: 0 } },
+  turnoNome: {
+    display: "block",
+    fontSize: 11,
+    fontWeight: 600,
+    letterSpacing: "0.06em",
+    textTransform: "uppercase",
+    color: theme.palette.text.secondary,
+    marginBottom: theme.spacing(0.75),
+  },
+  horas: { display: "flex", alignItems: "center", gap: theme.spacing(1) },
+  ate: { fontSize: 13, color: theme.palette.text.secondary },
 }));
 
 function SchedulesForm(props) {
@@ -59,6 +92,30 @@ function SchedulesForm(props) {
     onSubmit(data);
   };
 
+  const campoHora = (index, campo, rotulo) => (
+    <Field name={`schedules[${index}].${campo}`}>
+      {({ field }) => (
+        <NumberFormat
+          {...field}
+          customInput={TextField}
+          format="##:##"
+          placeholder="00:00"
+          label={rotulo}
+          variant="outlined"
+          size="small"
+          fullWidth
+          InputLabelProps={{ shrink: true }}
+          inputProps={{ style: { textAlign: "center" }, inputMode: "numeric" }}
+        />
+      )}
+    </Field>
+  );
+
+  const turnos = [
+    { nome: "Turno A", inicio: "startTimeA", fim: "endTimeA" },
+    { nome: "Turno B", inicio: "startTimeB", fim: "endTimeB" },
+  ];
+
   return (
     <Formik
       enableReinitialize
@@ -70,106 +127,50 @@ function SchedulesForm(props) {
         }, 500)
       }
     >
-      {({ values }) => (
+      {({ values, setFieldValue }) => (
         <Form className={classes.fullWidth}>
-          <FieldArray
-            name="schedules"
-            render={(arrayHelpers) => (
-              <Grid spacing={4} container>
-                {values.schedules.map((item, index) => {
-                  return (
-                    <Grid key={index} xs={12} md={4} item>
-                      <Grid container>
-                        <Grid className={classes.control} xs={12} item>
-                          <FastField
-                            as={TextField}
-                            abel={i18n.t("queueModal.serviceHours.dayWeek")}
-                            name={`schedules[${index}].weekday`}
-                            disabled
-                            variant="outlined"
-                            className={classes.fullWidth}
-                            margin="dense"
-                          />
-                        </Grid>
-                        <Grid className={classes.control} xs={12} md={6} item>
-                          <FastField
-                            label={i18n.t("queueModal.serviceHours.startTimeA")}
-                            name={`schedules[${index}].startTimeA`}
-                          >
-                            {({ field }) => (
-                              <NumberFormat
-                                {...field}
-                                variant="outlined"
-                                margin="dense"
-                                customInput={TextField}
-                                format="##:##"
-                                className={classes.fullWidth}
-                                label={i18n.t("queueModal.serviceHours.startTimeA")}
-                              />
-                            )}
-                          </FastField>
-                        </Grid>
-                        <Grid className={classes.control} xs={12} md={6} item>
-                          <FastField
-                            label={i18n.t("queueModal.serviceHours.endTimeA")}
-                            name={`schedules[${index}].endTimeA`}
-                          >
-                            {({ field }) => (
-                              <NumberFormat
-                                {...field}
-                                variant="outlined"
-                                margin="dense"
-                                customInput={TextField}
-                                format="##:##"
-                                className={classes.fullWidth}
-                                label={i18n.t("queueModal.serviceHours.endTimeA")}
-                              />
-                            )}
-                          </FastField>
-                        </Grid>
-                        <Grid className={classes.control} xs={12} md={6} item>
-                          <FastField
-                            label={i18n.t("queueModal.serviceHours.startTimeB")}
-                            name={`schedules[${index}].startTimeB`}
-                          >
-                            {({ field }) => (
-                              <NumberFormat
-                                {...field}
-                                variant="outlined"
-                                margin="dense"
-                                customInput={TextField}
-                                format="##:##"
-                                className={classes.fullWidth}
-                                label={i18n.t("queueModal.serviceHours.startTimeB")}
-                              />
-                            )}
-                          </FastField>
-                        </Grid>
-                        <Grid className={classes.control} xs={12} md={6} item>
-                          <FastField
-                            label={i18n.t("queueModal.serviceHours.endTimeB")}
-                            name={`schedules[${index}].endTimeB`}
-                          >
-                            {({ field }) => (
-                              <NumberFormat
-                                {...field}
-                                variant="outlined"
-                                margin="dense"
-                                customInput={TextField}
-                                format="##:##"
-                                className={classes.fullWidth}
-                                label={i18n.t("queueModal.serviceHours.endTimeB")}
-                              />
-                            )}
-                          </FastField>
-                        </Grid>
-                      </Grid>
-                    </Grid>
+          <div className={classes.topo}>
+            <span className={classes.ajuda}>
+              Informe o horário de cada turno. Deixe em branco o dia ou o turno em que não há atendimento.
+            </span>
+            <Button
+              size="small"
+              variant="outlined"
+              color="primary"
+              onClick={() => {
+                const base = values.schedules[0];
+                values.schedules.forEach((_, i) => {
+                  if (i === 0) return;
+                  ["startTimeA", "endTimeA", "startTimeB", "endTimeB"].forEach((c) =>
+                    setFieldValue(`schedules[${i}].${c}`, base[c] || "")
                   );
-                })}
+                });
+              }}
+            >
+              Copiar a segunda-feira para os demais dias
+            </Button>
+          </div>
+
+          <Grid container spacing={2}>
+            {values.schedules.map((item, index) => (
+              <Grid key={item.weekdayEn || index} xs={12} sm={6} lg={4} item>
+                <div className={classes.dia}>
+                  <div className={classes.diaNome}>{item.weekday}</div>
+                  {turnos.map((t) => (
+                    <div key={t.nome} className={classes.turno}>
+                      <span className={classes.turnoNome}>{t.nome}</span>
+                      <div className={classes.horas}>
+                        {campoHora(index, t.inicio, "Início")}
+                        <span className={classes.ate}>às</span>
+                        {campoHora(index, t.fim, "Fim")}
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </Grid>
-            )}
-          ></FieldArray>
+            ))}
+          </Grid>
+
           <div className={classes.buttonContainer}>
             <ButtonWithSpinner
               loading={loading}

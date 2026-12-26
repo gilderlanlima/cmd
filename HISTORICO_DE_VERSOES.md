@@ -2,6 +2,12 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.10.4
+
+- `fix: layout dos horarios de atendimento das filas e conexoes`
+
+Campos de hora sem sobreposicao de textos, um cartao por dia com Turno A e Turno B, e botao para copiar a segunda-feira para os demais dias.
+
 ## 3.10.3
 
 - `fix: lista de atendentes da carteira aparecia atras da janela e foto do contato`
