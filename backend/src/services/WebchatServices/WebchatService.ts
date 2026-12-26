@@ -101,6 +101,20 @@ const contatoDoVisitante = async (
   return { contact, novo };
 };
 
+/** Atualiza nome (com empresa) e WhatsApp de um visitante que ja conversou, sem criar contato novo. */
+export const atualizarDadosDoVisitante = async (
+  whatsapp: Whatsapp,
+  visitorId: string,
+  dados: DadosDoVisitante
+): Promise<void> => {
+  const existe = await Contact.findOne({
+    where: { companyId: whatsapp.companyId, number: `wc${visitorId}` },
+    attributes: ["id"]
+  });
+  if (!existe) return;
+  await contatoDoVisitante(whatsapp, visitorId, dados);
+};
+
 export const receberDoVisitante = async (
   whatsapp: Whatsapp,
   visitorId: string,

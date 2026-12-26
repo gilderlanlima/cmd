@@ -66,7 +66,7 @@ export const widgetScript = `(function () {
   document.body.appendChild(host);
 
   function $(id) { return root.getElementById(id); }
-  var open = false, lastId = 0, unseen = 0, seen = {}, timer = null;
+  var sentProfile = false, open = false, lastId = 0, unseen = 0, seen = {}, timer = null;
 
   function paint() {
     $("head").style.background = color;
@@ -111,7 +111,12 @@ export const widgetScript = `(function () {
   }
 
   function poll() {
-    api("/messages?visitorId=" + store.id + "&after=" + lastId).then(function (r) {
+    var q = "";
+    if (!sentProfile && store.name) {
+      sentProfile = true;
+      q = "&name=" + encodeURIComponent(store.name) + "&phone=" + encodeURIComponent(store.phone || "") + "&company=" + encodeURIComponent(store.company || "");
+    }
+    api("/messages?visitorId=" + store.id + "&after=" + lastId + q).then(function (r) {
       r.messages.forEach(function (m) {
         if (seen[m.id]) return;
         seen[m.id] = true;

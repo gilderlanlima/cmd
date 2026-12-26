@@ -2,6 +2,13 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.7.2
+
+- `fix: Web Chat atualiza nome com empresa e WhatsApp ao abrir a pagina`
+
+Antes os dados do contato so mudavam ao enviar uma mensagem nova. Agora o chat atualiza
+o contato (nome - empresa e WhatsApp) assim que a pagina abre, para quem ja conversou.
+
 ## 3.7.1
 
 - `feat: Web Chat avisa o visitante quando o atendimento e encerrado`

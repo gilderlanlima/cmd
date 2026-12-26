@@ -4,6 +4,7 @@ import Whatsapp from "../models/Whatsapp";
 import {
   conexaoDoToken,
   gerarTokenDoCanal,
+  atualizarDadosDoVisitante,
   limitarTaxa,
   mensagensDoVisitante,
   receberDoVisitante,
@@ -48,6 +49,13 @@ export const listar = async (req: Request, res: Response): Promise<Response> => 
   limitarTaxa(`get:${req.ip}:${whatsapp.id}`, 120);
   const visitorId = validarVisitante(req.query.visitorId);
   const depoisDe = Number(req.query.after) || 0;
+  if (req.query.name || req.query.company || req.query.phone) {
+    await atualizarDadosDoVisitante(whatsapp, visitorId, {
+      name: String(req.query.name || ""),
+      phone: String(req.query.phone || ""),
+      company: String(req.query.company || "")
+    }).catch(() => undefined);
+  }
   return res.json({ messages: await mensagensDoVisitante(whatsapp, visitorId, depoisDe) });
 };
 
