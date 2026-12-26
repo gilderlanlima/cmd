@@ -442,6 +442,7 @@ const QueueModal = ({ open, onClose, queueId, onEdit }) => {
         open={open}
         onClose={handleClose}
         scroll="paper"
+        PaperProps={{ style: { borderRadius: 16 } }}
       >
         <DialogTitle>
           {queueId
@@ -473,7 +474,7 @@ const QueueModal = ({ open, onClose, queueId, onEdit }) => {
           >
             {({ setFieldValue, touched, errors, isSubmitting, values }) => (
               <Form>
-                <DialogContent dividers>
+                <DialogContent dividers style={{ padding: "20px 24px" }}>
                   <Field
                     as={TextField}
                     label={i18n.t("queueModal.form.name")}

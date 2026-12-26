@@ -2,6 +2,12 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.12.0
+
+- `fix: horario das mensagens no fuso do Brasil e permissoes do usuario em interruptores`
+
+As variaveis de hora, data e saudacao das mensagens (bom dia, boa tarde) usavam o horario UTC do servidor; agora usam America/Sao_Paulo. A aba Permissoes do usuario virou interruptores agrupados com descricao. Janelas de fila e usuario com cantos arredondados e espacamento maior.
+
 ## 3.11.0
 
 - `fix: carteira desatrelada nao volta mais e ajustes de layout em Contatos, Empresas e Planos`

@@ -115,7 +115,55 @@ const deriveLegacyWorkingRange = (workingHours) => {
   };
 };
 
+const GRUPOS_PERMISSOES = [
+  {
+    titulo: "Atendimento",
+    itens: [
+      { nome: "allTicket", rotulo: "Ver chamados sem fila", ajuda: "Enxerga os atendimentos que ainda não têm fila.", on: "enable", off: "disable" },
+      { nome: "allowSeeMessagesInPendingTickets", rotulo: "Ver tickets pendentes", ajuda: "Lê as mensagens dos atendimentos que aguardam aceite.", on: "enabled", off: "disabled" },
+      { nome: "userClosePendingTicket", rotulo: "Fechar tickets pendentes", ajuda: "Pode encerrar atendimentos que ninguém aceitou.", on: "enabled", off: "disabled" },
+      { nome: "allHistoric", rotulo: "Ver conversas de outras filas", ajuda: "Acessa o histórico das filas que não são dele.", on: "enabled", off: "disabled" },
+      { nome: "allUserChat", rotulo: "Ver conversas de outros usuários", ajuda: "Acessa atendimentos de outros atendentes.", on: "enabled", off: "disabled" },
+      { nome: "allowGroup", rotulo: "Permitir grupos", ajuda: "Atende conversas de grupos do WhatsApp.", on: true, off: false },
+      { nome: "finalizacaoComValorVendaAtiva", rotulo: "Finalização com valor de venda", ajuda: "Pede o valor da venda ao encerrar o atendimento.", on: "true", off: "false" },
+    ],
+  },
+  {
+    titulo: "Telas e ferramentas",
+    itens: [
+      { nome: "showDashboard", rotulo: "Dashboard", ajuda: "Vê os indicadores gerais.", on: "enabled", off: "disabled" },
+      { nome: "allowRealTime", rotulo: "Painel de tickets", ajuda: "Acompanha os atendimentos em tempo real.", on: "enabled", off: "disabled" },
+      { nome: "showContacts", rotulo: "Contatos", ajuda: "Acessa a lista de contatos.", on: "enabled", off: "disabled" },
+      { nome: "showCampaign", rotulo: "Campanhas", ajuda: "Cria e acompanha campanhas.", on: "enabled", off: "disabled" },
+      { nome: "showFlow", rotulo: "Automações", ajuda: "Edita os fluxos do chatbot.", on: "enabled", off: "disabled" },
+      { nome: "allowConnections", rotulo: "Ações nas conexões", ajuda: "Conecta, desconecta e reinicia as conexões.", on: "enabled", off: "disabled" },
+    ],
+  },
+];
+
 const useStyles = makeStyles((theme) => ({
+  permTitulo: {
+    fontSize: 12,
+    fontWeight: 700,
+    letterSpacing: "0.08em",
+    textTransform: "uppercase",
+    color: theme.palette.primary.main,
+    marginBottom: theme.spacing(1),
+  },
+  permLista: {
+    borderRadius: 12,
+    border: `1px solid ${theme.palette.divider}`,
+    overflow: "hidden",
+  },
+  permLinha: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: theme.spacing(2),
+    padding: theme.spacing(1, 2),
+    "&:not(:last-child)": { borderBottom: `1px solid ${theme.palette.divider}` },
+  },
+  permAjuda: { fontSize: 12, color: theme.palette.text.secondary },
   root: {
     display: "flex",
     flexWrap: "wrap",
@@ -767,459 +815,31 @@ const UserModal = ({ open, onClose, userId }) => {
                       perform="user-modal:editProfile"
                       yes={() => (
                         <>
-                          <Grid container spacing={1}>
-                            <Grid item xs={12} md={6} xl={6}>
-                              <FormControl
-                                variant="outlined"
-                                className={classes.maxWidth}
-                                margin="dense"
-                                fullWidth
-                              >
-                                <>
-                                  <InputLabel>
-                                    {i18n.t("userModal.form.allTicket")}
-                                  </InputLabel>
-
-                                  <Field
-                                    as={Select}
-                                    label={i18n.t("userModal.form.allTicket")}
-                                    name="allTicket"
-                                    type="allTicket"
-                                    required
-                                  >
-                                    <MenuItem value="enable">
-                                      {i18n.t("userModal.form.allTicketEnable")}
-                                    </MenuItem>
-                                    <MenuItem value="disable">
-                                      {i18n.t(
-                                        "userModal.form.allTicketDisable"
-                                      )}
-                                    </MenuItem>
-                                  </Field>
-                                </>
-                              </FormControl>
-                            </Grid>
-                            <Grid item xs={12} md={6} xl={6}>
-                              <FormControl
-                                variant="outlined"
-                                className={classes.maxWidth}
-                                margin="dense"
-                                fullWidth
-                              >
-                                <>
-                                  <InputLabel>
-                                    {i18n.t("userModal.form.allowGroup")}
-                                  </InputLabel>
-
-                                  <Field
-                                    as={Select}
-                                    label={i18n.t("userModal.form.allowGroup")}
-                                    name="allowGroup"
-                                    type="allowGroup"
-                                    required
-                                  >
-                                    <MenuItem value={true}>
-                                      {i18n.t("userModal.form.allTicketEnable")}
-                                    </MenuItem>
-                                    <MenuItem value={false}>
-                                      {i18n.t(
-                                        "userModal.form.allTicketDisable"
-                                      )}
-                                    </MenuItem>
-                                  </Field>
-                                </>
-                              </FormControl>
-                            </Grid>
-                          </Grid>
-
-                          <Grid container spacing={1}>
-                            <Grid item xs={12} md={6} xl={6}>
-                              <FormControl
-                                variant="outlined"
-                                className={classes.maxWidth}
-                                margin="dense"
-                                fullWidth
-                              >
-                                <>
-                                  <InputLabel>
-                                    {i18n.t("userModal.form.allHistoric")}
-                                  </InputLabel>
-
-                                  <Field
-                                    as={Select}
-                                    label={i18n.t("userModal.form.allHistoric")}
-                                    name="allHistoric"
-                                    type="allHistoric"
-                                    required
-                                  >
-                                    <MenuItem value="disabled">
-                                      {i18n.t(
-                                        "userModal.form.allHistoricDisabled"
-                                      )}
-                                    </MenuItem>
-                                    <MenuItem value="enabled">
-                                      {i18n.t(
-                                        "userModal.form.allHistoricEnabled"
-                                      )}
-                                    </MenuItem>
-                                  </Field>
-                                </>
-                              </FormControl>
-                            </Grid>
-                            <Grid item xs={12} md={6} xl={6}>
-                              <FormControl
-                                variant="outlined"
-                                className={classes.maxWidth}
-                                margin="dense"
-                                fullWidth
-                              >
-                                <>
-                                  <InputLabel>
-                                    {i18n.t("userModal.form.allUserChat")}
-                                  </InputLabel>
-
-                                  <Field
-                                    as={Select}
-                                    label={i18n.t("userModal.form.allUserChat")}
-                                    name="allUserChat"
-                                    type="allUserChat"
-                                    required
-                                  >
-                                    <MenuItem value="disabled">
-                                      {i18n.t(
-                                        "userModal.form.allHistoricDisabled"
-                                      )}
-                                    </MenuItem>
-                                    <MenuItem value="enabled">
-                                      {i18n.t(
-                                        "userModal.form.allHistoricEnabled"
-                                      )}
-                                    </MenuItem>
-                                  </Field>
-                                </>
-                              </FormControl>
-                            </Grid>
-                          </Grid>
-
-                          <Grid container spacing={1}>
-                            <Grid item xs={12} md={6} xl={6}>
-                              <FormControl
-                                variant="outlined"
-                                className={classes.maxWidth}
-                                margin="dense"
-                                fullWidth
-                              >
-                                <>
-                                  <InputLabel>
-                                    {i18n.t(
-                                      "userModal.form.userClosePendingTicket"
-                                    )}
-                                  </InputLabel>
-
-                                  <Field
-                                    as={Select}
-                                    label={i18n.t(
-                                      "userModal.form.userClosePendingTicket"
-                                    )}
-                                    name="userClosePendingTicket"
-                                    type="userClosePendingTicket"
-                                    required
-                                  >
-                                    <MenuItem value="disabled">
-                                      {i18n.t(
-                                        "userModal.form.allHistoricDisabled"
-                                      )}
-                                    </MenuItem>
-                                    <MenuItem value="enabled">
-                                      {i18n.t(
-                                        "userModal.form.allHistoricEnabled"
-                                      )}
-                                    </MenuItem>
-                                  </Field>
-                                </>
-                              </FormControl>
-                            </Grid>
-                            <Grid item xs={12} md={6} xl={6}>
-                              <FormControl
-                                variant="outlined"
-                                className={classes.maxWidth}
-                                margin="dense"
-                                fullWidth
-                              >
-                                <>
-                                  <InputLabel>
-                                    {i18n.t("userModal.form.allowSeeMessagesInPendingTickets")}
-                                  </InputLabel>
-
-                                  <Field
-                                    as={Select}
-                                    label={i18n.t("userModal.form.allowSeeMessagesInPendingTickets")}
-                                    name="allowSeeMessagesInPendingTickets"
-                                    type="allowSeeMessagesInPendingTickets"
-                                    required
-                                  >
-                                    <MenuItem value="disabled">
-                                      {i18n.t(
-                                        "userModal.form.allHistoricDisabled"
-                                      )}
-                                    </MenuItem>
-                                    <MenuItem value="enabled">
-                                      {i18n.t(
-                                        "userModal.form.allHistoricEnabled"
-                                      )}
-                                    </MenuItem>
-                                  </Field>
-                                </>
-                              </FormControl>
-                            </Grid>
-                          </Grid>
-
-                          <Grid container spacing={1}>
-                            <Grid item xs={12} md={6} xl={6}>
-                              <FormControl
-                                variant="outlined"
-                                className={classes.maxWidth}
-                                margin="dense"
-                                fullWidth
-                              >
-                                <>
-                                  <InputLabel>
-                                    {i18n.t("userModal.form.allowConnections")}
-                                  </InputLabel>
-
-                                  <Field
-                                    as={Select}
-                                    label={i18n.t(
-                                      "userModal.form.allowConnections"
-                                    )}
-                                    name="allowConnections"
-                                    type="allowConnections"
-                                    required
-                                  >
-                                    <MenuItem value="disabled">
-                                      {i18n.t(
-                                        "userModal.form.allHistoricDisabled"
-                                      )}
-                                    </MenuItem>
-                                    <MenuItem value="enabled">
-                                      {i18n.t(
-                                        "userModal.form.allHistoricEnabled"
-                                      )}
-                                    </MenuItem>
-                                  </Field>
-                                </>
-                              </FormControl>
-                            </Grid>
-                            <Grid item xs={12} md={6} xl={6}>
-                              <FormControl
-                                variant="outlined"
-                                className={classes.maxWidth}
-                                margin="dense"
-                                fullWidth
-                              >
-                                <>
-                                  <InputLabel>
-                                    {i18n.t("userModal.form.showDashboard")}
-                                  </InputLabel>
-
-                                  <Field
-                                    as={Select}
-                                    label={i18n.t(
-                                      "userModal.form.showDashboard"
-                                    )}
-                                    name="showDashboard"
-                                    type="showDashboard"
-                                    required
-                                  >
-                                    <MenuItem value="disabled">
-                                      {i18n.t(
-                                        "userModal.form.allHistoricDisabled"
-                                      )}
-                                    </MenuItem>
-                                    <MenuItem value="enabled">
-                                      {i18n.t(
-                                        "userModal.form.allHistoricEnabled"
-                                      )}
-                                    </MenuItem>
-                                  </Field>
-                                </>
-                              </FormControl>
-                            </Grid>
-                          </Grid>
-
-                          <Grid container spacing={1}>
-                            <Grid item xs={12} md={6} xl={6}>
-                              <FormControl
-                                variant="outlined"
-                                className={classes.maxWidth}
-                                margin="dense"
-                                fullWidth
-                              >
-                                <>
-                                  <InputLabel>
-                                    {i18n.t("userModal.form.allowRealTime")}
-                                  </InputLabel>
-
-                                  <Field
-                                    as={Select}
-                                    label={i18n.t(
-                                      "userModal.form.allowRealTime"
-                                    )}
-                                    name="allowRealTime"
-                                    type="allowRealTime"
-                                    required
-                                  >
-                                    <MenuItem value="disabled">
-                                      {i18n.t(
-                                        "userModal.form.allHistoricDisabled"
-                                      )}
-                                    </MenuItem>
-                                    <MenuItem value="enabled">
-                                      {i18n.t(
-                                        "userModal.form.allHistoricEnabled"
-                                      )}
-                                    </MenuItem>
-                                  </Field>
-                                </>
-                              </FormControl>
-                            </Grid>
-                            <Grid item xs={12} md={6} xl={6}>
-                              <FormControl
-                                variant="outlined"
-                                className={classes.maxWidth}
-                                margin="dense"
-                                fullWidth
-                              >
-                                <>
-                                  <InputLabel>
-                                    {i18n.t("userModal.form.showContacts")}
-                                  </InputLabel>
-
-                                  <Field
-                                    as={Select}
-                                    label={i18n.t(
-                                      "userModal.form.showContacts"
-                                    )}
-                                    name="showContacts"
-                                    type="showContacts"
-                                    required
-                                  >
-                                    <MenuItem value="disabled">
-                                      {i18n.t(
-                                        "userModal.form.allHistoricDisabled"
-                                      )}
-                                    </MenuItem>
-                                    <MenuItem value="enabled">
-                                      {i18n.t(
-                                        "userModal.form.allHistoricEnabled"
-                                      )}
-                                    </MenuItem>
-                                  </Field>
-                                </>
-                              </FormControl>
-                            </Grid>
-                          </Grid>
-
-                          <Grid container spacing={1}>
-                            <Grid item xs={12} md={6} xl={6}>
-                              <FormControl
-                                variant="outlined"
-                                className={classes.maxWidth}
-                                margin="dense"
-                                fullWidth
-                              >
-                                <>
-                                  <InputLabel>
-                                    {i18n.t("userModal.form.showCampaign")}
-                                  </InputLabel>
-
-                                  <Field
-                                    as={Select}
-                                    label={i18n.t(
-                                      "userModal.form.showCampaign"
-                                    )}
-                                    name="showCampaign"
-                                    type="showCampaign"
-                                    required
-                                  >
-                                    <MenuItem value="disabled">
-                                      {i18n.t(
-                                        "userModal.form.allHistoricDisabled"
-                                      )}
-                                    </MenuItem>
-                                    <MenuItem value="enabled">
-                                      {i18n.t(
-                                        "userModal.form.allHistoricEnabled"
-                                      )}
-                                    </MenuItem>
-                                  </Field>
-                                </>
-                              </FormControl>
-                            </Grid>
-                            <Grid item xs={12} md={6} xl={6}>
-                              <FormControl
-                                variant="outlined"
-                                className={classes.maxWidth}
-                                margin="dense"
-                                fullWidth
-                              >
-                                <>
-                                  <InputLabel>
-                                    {i18n.t("userModal.form.showFlow")}
-                                  </InputLabel>
-
-                                  <Field
-                                    as={Select}
-                                    label={i18n.t("userModal.form.showFlow")}
-                                    name="showFlow"
-                                    type="showFlow"
-                                    required
-                                  >
-                                    <MenuItem value="disabled">
-                                      {i18n.t(
-                                        "userModal.form.allHistoricDisabled"
-                                      )}
-                                    </MenuItem>
-                                    <MenuItem value="enabled">
-                                      {i18n.t(
-                                        "userModal.form.allHistoricEnabled"
-                                      )}
-                                    </MenuItem>
-                                  </Field>
-                                </>
-                              </FormControl>
-                            </Grid>
-                          </Grid>
-
-                          <Grid container spacing={1}>
-                            <Grid item xs={12} md={6} xl={6}>
-                              <FormControl
-                                variant="outlined"
-                                className={classes.maxWidth}
-                                margin="dense"
-                                fullWidth
-                              >
-                                <>
-                                  <InputLabel>
-                                    Finalização com Valor de Venda
-                                  </InputLabel>
-
-                                  <Field
-                                    as={Select}
-                                    label="Finalização com Valor de Venda"
-                                    name="finalizacaoComValorVendaAtiva"
-                                    type="finalizacaoComValorVendaAtiva"
-                                    required
-                                  >
-                                    <MenuItem value="false">
-                                      Desabilitado
-                                    </MenuItem>
-                                    <MenuItem value="true">Habilitado</MenuItem>
-                                  </Field>
-                                </>
-                              </FormControl>
-                            </Grid>
-                          </Grid>
+                          {GRUPOS_PERMISSOES.map((grupo) => (
+                            <div key={grupo.titulo} style={{ marginBottom: 20 }}>
+                              <div className={classes.permTitulo}>{grupo.titulo}</div>
+                              <div className={classes.permLista}>
+                                {grupo.itens.map((item) => {
+                                  const ligado = String(values[item.nome]) === String(item.on);
+                                  return (
+                                    <div key={item.nome} className={classes.permLinha}>
+                                      <div>
+                                        <div style={{ fontWeight: 600, fontSize: 14 }}>{item.rotulo}</div>
+                                        <div className={classes.permAjuda}>{item.ajuda}</div>
+                                      </div>
+                                      <Switch
+                                        color="primary"
+                                        checked={ligado}
+                                        onChange={(e) =>
+                                          setFieldValue(item.nome, e.target.checked ? item.on : item.off)
+                                        }
+                                      />
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          ))}
                         </>
                       )}
                     />

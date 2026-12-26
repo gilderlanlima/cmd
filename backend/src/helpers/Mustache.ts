@@ -11,11 +11,34 @@ function makeid(length) {
   return result;
 }
 
+// O servidor roda em UTC (container): as mensagens usam o horario do Brasil.
+const FUSO = process.env.MESSAGES_TIMEZONE || "America/Sao_Paulo";
+
+const agoraNoFuso = () => {
+  const partes = new Intl.DateTimeFormat("pt-BR", {
+    timeZone: FUSO,
+    hour12: false,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit"
+  }).formatToParts(new Date());
+  const pega = (tipo: string): string => partes.find(p => p.type === tipo)?.value || "00";
+  return {
+    dd: pega("day"),
+    mm: pega("month"),
+    yyyy: pega("year"),
+    hh: Number(pega("hour")) % 24,
+    min: pega("minute")
+  };
+};
+
 export const msgsd = (): string => {
 
   let ms = "";
 
-  const hh = new Date().getHours();
+  const hh = agoraNoFuso().hh;
 
   if (hh >= 6) { ms = "Bom dia"; }
   if (hh > 11) { ms = "Boa tarde"; }
@@ -40,25 +63,13 @@ export const control = (): string => {
 };
 
 export const date = (): string => {
-  const Hr = new Date();
-
-  const dd: string = ("0" + Hr.getDate()).slice(-2);
-  const mm: string = ("0" + (Hr.getMonth() + 1)).slice(-2);
-  const yy: string = Hr.getFullYear().toString();
-
-  const dates = dd + "-" + mm + "-" + yy;
-  return dates;
+  const { dd, mm, yyyy } = agoraNoFuso();
+  return `${dd}-${mm}-${yyyy}`;
 };
 
 export const hour = (): string => {
-  const Hr = new Date();
-
-  const hh: number = Hr.getHours();
-  const min: string = ("0" + Hr.getMinutes()).slice(-2);
-  const ss: string = ("0" + Hr.getSeconds()).slice(-2);
-
-  const hours = hh + ":" + min + ":" + ss;
-  return hours;
+  const { hh, min } = agoraNoFuso();
+  return `${String(hh).padStart(2, "0")}:${min}`;
 };
 
 export const firstName = (ticket?: Ticket): string => {
