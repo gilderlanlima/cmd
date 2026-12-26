@@ -2,6 +2,12 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.10.2
+
+- `fix: carteira de cliente encontra o atendente e novo layout do cadastro de contato`
+
+A busca de atendente na carteira exigia 3 letras e perdia a fila; agora lista os atendentes ao abrir, filtra ao digitar e usa as filas da empresa quando o atendente nao tem fila. O cadastro de contato foi reorganizado em secoes (dados, carteira, atendimento, informacoes extras).
+
 ## 3.10.1
 
 - `fix: importacao de contatos do aparelho e cores da marca`

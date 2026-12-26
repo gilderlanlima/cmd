@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { parseISO, format } from "date-fns";
 import * as Yup from "yup";
 import { Formik, FieldArray, Form, Field } from "formik";
@@ -6,6 +6,7 @@ import { toast } from "react-toastify";
 
 import { makeStyles } from "@material-ui/core/styles";
 import { green } from "@material-ui/core/colors";
+import Chip from "@material-ui/core/Chip";
 import Button from "@material-ui/core/Button";
 import TextField from "@material-ui/core/TextField";
 import Dialog from "@material-ui/core/Dialog";
@@ -62,7 +63,68 @@ const useStyles = makeStyles(theme => ({
 		marginLeft: -12,
 	},
 
-
+	paper: {
+		borderRadius: 16,
+		width: "100%",
+		maxWidth: 760,
+	},
+	titulo: {
+		display: "flex",
+		alignItems: "center",
+		gap: 14,
+		padding: theme.spacing(2.5, 3),
+	},
+	avatar: {
+		width: 44,
+		height: 44,
+		borderRadius: "50%",
+		background: "linear-gradient(135deg, #134BF5, #24E9FF)",
+		color: "#fff",
+		display: "flex",
+		alignItems: "center",
+		justifyContent: "center",
+		fontWeight: 700,
+		fontSize: 18,
+		flexShrink: 0,
+	},
+	tituloTexto: { fontWeight: 700, fontSize: 18, lineHeight: 1.2 },
+	tituloSub: { fontSize: 13, color: theme.palette.text.secondary },
+	conteudo: {
+		padding: theme.spacing(1, 3, 2),
+		display: "flex",
+		flexDirection: "column",
+		gap: theme.spacing(3),
+	},
+	secao: {
+		display: "flex",
+		flexDirection: "column",
+		gap: theme.spacing(1.5),
+	},
+	secaoTitulo: {
+		fontSize: 12,
+		fontWeight: 700,
+		letterSpacing: "0.08em",
+		textTransform: "uppercase",
+		color: theme.palette.primary.main,
+	},
+	secaoAjuda: { fontSize: 13, color: theme.palette.text.secondary, marginTop: -6 },
+	linhaSwitch: {
+		display: "flex",
+		alignItems: "center",
+		justifyContent: "space-between",
+		gap: 12,
+		padding: theme.spacing(1, 2),
+		borderRadius: 12,
+		border: `1px solid ${theme.palette.divider}`,
+	},
+	chips: { display: "flex", gap: 8, flexWrap: "wrap" },
+	floup: {
+		padding: theme.spacing(1.25, 2),
+		borderRadius: 12,
+		border: `1px solid ${theme.palette.divider}`,
+		fontSize: 14,
+	},
+	acoes: { padding: theme.spacing(2, 3), borderTop: `1px solid ${theme.palette.divider}` },
 }));
 
 const formatDateForInput = (date) => {
@@ -142,31 +204,35 @@ const ContactModal = ({ open, onClose, contactId, initialValues, onSave }) => {
 		};
 	}, []);
 
+	// Atendentes: carrega a lista ao abrir e refina pelo que for digitado (sem minimo de letras).
 	useEffect(() => {
-		if (!open || searchParam.length < 3) {
-			setLoading(false);
-			setSelectedQueue("");
-			return;
-		}
-		const delayDebounceFn = setTimeout(() => {
-			setLoading(true);
-			const fetchUsers = async () => {
-				try {
-					const { data } = await api.get("/users/", {
-						params: { searchParam },
-					});
-					setOptions(data.users);
-					setLoading(false);
-				} catch (err) {
-					setLoading(false);
-					toastError(err);
-				}
-			};
-
-			fetchUsers();
-		}, 500);
-		return () => clearTimeout(delayDebounceFn);
+		if (!open) return;
+		setLoading(true);
+		const timer = setTimeout(async () => {
+			try {
+				const { data } = await api.get("/users/", { params: { searchParam } });
+				setOptions(data.users);
+			} catch (err) {
+				toastError(err);
+			} finally {
+				setLoading(false);
+			}
+		}, searchParam ? 400 : 0);
+		return () => clearTimeout(timer);
 	}, [searchParam, open]);
+
+	useEffect(() => {
+		if (!open) return;
+		api.get("/queue")
+			.then(({ data }) => setAllQueues(Array.isArray(data) ? data : []))
+			.catch(() => {});
+	}, [open]);
+
+	// Filas permitidas: as do atendente escolhido; sem fila cadastrada nele, todas as da empresa.
+	const filasDisponiveis = useMemo(() => {
+		const doUsuario = selectedUser?.queues?.length ? selectedUser.queues : allQueues;
+		return doUsuario.length ? doUsuario : queues;
+	}, [selectedUser, allQueues, queues]);
 
 	useEffect(() => {
 		const fetchContact = async () => {
@@ -259,6 +325,11 @@ const ContactModal = ({ open, onClose, contactId, initialValues, onSave }) => {
 			birthDate: parseDateFromInput(values.birthDate)
 		  };
 	  
+		  if (selectedUser && !selectedQueue) {
+			toast.error("Escolha a fila da carteira.");
+			return;
+		  }
+
 		  if (contactId) {
 			if (!selectedUser && !selectedQueue) {
 			  delete contact.contactWallets;
@@ -307,39 +378,45 @@ const ContactModal = ({ open, onClose, contactId, initialValues, onSave }) => {
 		}
 	  };
 
+	const inicial = (contact.name || "?").trim().charAt(0).toUpperCase();
+
 	return (
 		<div className={classes.root}>
-			<Dialog 
-				open={open} 
-				onClose={handleClose} 
-				maxWidth="lg" 
+			<Dialog
+				open={open}
+				onClose={handleClose}
+				maxWidth="md"
+				fullWidth
 				scroll="paper"
 				disableEnforceFocus={true}
 				disableAutoFocus={true}
 				disableRestoreFocus={true}
-				PaperProps={{
-					style: {
-						zIndex: 10003,
-						position: 'fixed'
-					}
-				}}
+				classes={{ paper: classes.paper }}
+				PaperProps={{ style: { zIndex: 10003, position: "fixed" } }}
 				BackdropProps={{
 					style: {
 						zIndex: 10002,
-						backgroundColor: 'rgba(0, 0, 0, 0.5)',
-						position: 'fixed'
+						backgroundColor: "rgba(0, 0, 0, 0.5)",
+						position: "fixed"
 					}
 				}}
-				style={{
-					zIndex: 10003,
-					position: 'fixed'
-				}}
+				style={{ zIndex: 10003, position: "fixed" }}
 			>
-				<DialogTitle id="form-dialog-title">
-					{contactId
-						? `${i18n.t("contactModal.title.edit")}`
-						: `${i18n.t("contactModal.title.add")}`}
-				</DialogTitle>
+				<div className={classes.titulo} id="form-dialog-title">
+					<div className={classes.avatar}>{contactId ? inicial : "+"}</div>
+					<div>
+						<div className={classes.tituloTexto}>
+							{contactId
+								? `${i18n.t("contactModal.title.edit")}`
+								: `${i18n.t("contactModal.title.add")}`}
+						</div>
+						{contactId && (
+							<div className={classes.tituloSub}>
+								{contact.name} {contact.number ? `· ${contact.number}` : ""}
+							</div>
+						)}
+					</div>
+				</div>
 				<Formik
 					initialValues={contact}
 					enableReinitialize={true}
@@ -352,318 +429,260 @@ const ContactModal = ({ open, onClose, contactId, initialValues, onSave }) => {
 					}}
 				>
 					{({ values, errors, touched, isSubmitting, setFieldValue }) => (
-						<Form>
-							<DialogContent dividers>
-								<Typography variant="subtitle1" gutterBottom>
-									{i18n.t("contactModal.form.mainInfo")}
-								</Typography>
-								<Field
-									as={TextField}
-									label={i18n.t("contactModal.form.name")}
-									name="name"
-									autoFocus
-									error={touched.name && Boolean(errors.name)}
-									helperText={touched.name && errors.name}
-									variant="outlined"
-									margin="dense"
-									className={classes.textField}
-								/>
-								<Grid container spacing={2}>
-									<Grid item xs={12} sm={6}>
-										<Field
-											as={TextField}
-											label={i18n.t("contactModal.form.number")}
-											name="number"
-											error={touched.number && Boolean(errors.number)}
-											helperText={touched.number && errors.number}
-											placeholder="5513912344321"
-											variant="outlined"
-											margin="dense"
-											fullWidth
-										/>
+						<Form style={{ display: "flex", flexDirection: "column", minHeight: 0, flex: 1 }}>
+							<DialogContent dividers className={classes.conteudo}>
+								<div className={classes.secao}>
+									<div className={classes.secaoTitulo}>{i18n.t("contactModal.form.mainInfo")}</div>
+									<Grid container spacing={2}>
+										<Grid item xs={12} sm={6}>
+											<Field
+												as={TextField}
+												label={i18n.t("contactModal.form.name")}
+												name="name"
+												autoFocus
+												error={touched.name && Boolean(errors.name)}
+												helperText={touched.name && errors.name}
+												variant="outlined"
+												size="small"
+												fullWidth
+											/>
+										</Grid>
+										<Grid item xs={12} sm={6}>
+											<Field
+												as={TextField}
+												label={i18n.t("contactModal.form.number")}
+												name="number"
+												error={touched.number && Boolean(errors.number)}
+												helperText={touched.number && errors.number}
+												placeholder="5513912344321"
+												variant="outlined"
+												size="small"
+												fullWidth
+											/>
+										</Grid>
+										<Grid item xs={12} sm={6}>
+											<Field
+												as={TextField}
+												label={i18n.t("contactModal.form.email")}
+												name="email"
+												error={touched.email && Boolean(errors.email)}
+												helperText={touched.email && errors.email}
+												placeholder="nome@empresa.com"
+												fullWidth
+												size="small"
+												variant="outlined"
+											/>
+										</Grid>
+										<Grid item xs={12} sm={6}>
+											<Field
+												as={TextField}
+												label="Data de nascimento"
+												name="birthDate"
+												type="date"
+												InputLabelProps={{ shrink: true }}
+												fullWidth
+												size="small"
+												variant="outlined"
+												onChange={(e) => {
+													setFieldValue("birthDate", parseDateFromInput(e.target.value));
+												}}
+											/>
+										</Grid>
+										{contact.lid && (
+											<Grid item xs={12}>
+												<div className={classes.tituloSub}>
+													ID do dispositivo vinculado (LID): {contact.lid}
+												</div>
+											</Grid>
+										)}
 									</Grid>
-									<Grid item xs={12} sm={6}>
-										<TextField
-											label="LID (Linked Device ID)"
-											value={contact.lid || ""}
-											disabled
-											fullWidth
-											margin="dense"
-											variant="outlined"
-											helperText="Identificador do dispositivo vinculado"
-										/>
-									</Grid>
-								</Grid>
-								<div>
-									<Field
-										as={TextField}
-										label={i18n.t("contactModal.form.email")}
-										name="email"
-										error={touched.email && Boolean(errors.email)}
-										helperText={touched.email && errors.email}
-										placeholder="Email address"
-										fullWidth
-										margin="dense"
-										variant="outlined"
-									/>
-								</div>
-								<div>
-  <Field
-    as={TextField}
-    label="Data de Nascimento"
-    name="birthDate"
-    type="date"
-    InputLabelProps={{
-      shrink: true,
-    }}
-    fullWidth
-    margin="dense"
-    variant="outlined"
-    helperText="Data de nascimento para mensagens automáticas de aniversário"
-    onChange={(e) => {
-      const formattedDate = parseDateFromInput(e.target.value);
-      setFieldValue('birthDate', formattedDate);
-    }}
-  />
-</div>
-
-								<div>
 									<TagsContainer contact={contact} className={classes.textField} />
 								</div>
 
-								<Grid item>
-									<Typography
-										variant="subtitle1"
-										gutterBottom
-										style={{ marginTop: 24, marginBottom: 8 }}
-									>
-										<b>{i18n.t("contactModal.form.assignWallet")}</b>
-									</Typography>
-								</Grid>
-								{/* <div className={classes.blockCustomerField}> */}
-								<Grid container spacing={2}>
-									<Grid xs={12} sm={6} xl={6} item>
-										<Autocomplete
-											value={selectedUser}
-											fullWidth
-											getOptionLabel={(option) => `${option.name}`}
-											onChange={(e, newValue) => {
-												setSelectedUser(newValue);
-												if (
-													newValue != null &&
-													Array.isArray(newValue.queues)
-												) {
-													if (newValue.queues.length === 1) {
-														setSelectedQueue(newValue.queues[0].id);
+								<div className={classes.secao}>
+									<div className={classes.secaoTitulo}>{i18n.t("contactModal.form.assignWallet")}</div>
+									<div className={classes.secaoAjuda}>
+										O atendente escolhido passa a cuidar deste cliente na fila indicada.
+									</div>
+									<Grid container spacing={2}>
+										<Grid xs={12} sm={6} item>
+											<Autocomplete
+												value={selectedUser}
+												fullWidth
+												size="small"
+												options={options}
+												loading={loading}
+												autoHighlight
+												getOptionLabel={(option) => option?.name || ""}
+												isOptionEqualToValue={(option, value) => option.id === value.id}
+												filterOptions={(opts) => opts}
+												onInputChange={(e, texto, motivo) => {
+													if (motivo === "input") setSearchParam(texto);
+												}}
+												onChange={(e, novo) => {
+													setSelectedUser(novo);
+													if (!novo) {
+														setSelectedQueue("");
+														return;
 													}
-													setQueues(newValue.queues);
-												} else {
-													setQueues(allQueues);
-													setSelectedQueue(null);
-													setSelectedUser(null);
-												}
-											}}
-											options={options}
-											filterOptions={(options, { inputValue }) =>
-												options.filter((option) =>
-													option.name
-														.toLowerCase()
-														.includes(inputValue.toLowerCase())
-												)
-											}
-											freeSolo
-											autoHighlight
-											noOptionsText={i18n.t("transferTicketModal.noOptions")}
-											loading={loading}
-											renderOption={(props, option) => (
-												<li {...props}>
-													<span style={{ marginLeft: 8 }}>{option.name}</span>
-												</li>
-											)}
-											renderInput={(params) => (
-												<TextField
-													{...params}
-													label={i18n.t("transferTicketModal.fieldLabel")}
-													variant="outlined"
-													onChange={(e) => setSearchParam(e.target.value)}
-													InputProps={{
-														...params.InputProps,
-														endAdornment: (
-															<React.Fragment>
-																{loading ? (
-																	<CircularProgress color="inherit" size={20} />
-																) : null}
-																{params.InputProps.endAdornment}
-															</React.Fragment>
-														),
-													}}
-												/>
-											)}
-										/>
-									</Grid>
-
-									<Grid xs={12} sm={6} xl={6} item>
-										<FormControl variant="outlined" fullWidth>
-											<InputLabel>
-												{i18n.t("transferTicketModal.fieldQueueLabel")}
-											</InputLabel>
-											<Select
-												value={selectedQueue}
-												onChange={(e) => setSelectedQueue(e.target.value)}
-												label={i18n.t(
-													"transferTicketModal.fieldQueuePlaceholder"
+													const filas = novo.queues?.length ? novo.queues : allQueues;
+													setQueues(filas);
+													setSelectedQueue(
+														filas.some((f) => f.id === selectedQueue)
+															? selectedQueue
+															: filas.length === 1
+															? filas[0].id
+															: ""
+													);
+												}}
+												noOptionsText="Nenhum atendente encontrado"
+												loadingText="Buscando..."
+												renderOption={(props, option) => (
+													<li {...props} key={option.id}>
+														{option.name}
+													</li>
 												)}
-											>
-												{queues.map((queue) => (
-													<MenuItem key={queue.id} value={queue.id}>
-														{queue.name}
-													</MenuItem>
-												))}
-											</Select>
-										</FormControl>
-									</Grid>
-								</Grid>
-
-								<Typography
-									style={{ marginBottom: 8, marginTop: 12 }}
-									variant="subtitle1"
-								>
-									<Switch
-										size="small"
-										checked={disableBot}
-										onChange={() =>
-											setDisableBot(!disableBot)
-										}
-										name="disableBot"
-									/>
-									{i18n.t("contactModal.form.chatBotContact")}
-								</Typography>
-								<Typography
-									style={{ marginBottom: 8, marginTop: 12 }}
-									variant="subtitle1"
-								>
-									{i18n.t("contactModal.form.whatsapp")} {contact?.whatsapp ? contact?.whatsapp.name : ""}
-								</Typography>
-								<Typography
-									style={{ marginBottom: 8, marginTop: 12 }}
-									variant="subtitle1"
-								>
-									{i18n.t("contactModal.form.termsLGDP")} {contact?.lgpdAcceptedAt ? format(new Date(contact?.lgpdAcceptedAt), "dd/MM/yyyy 'às' HH:mm") : ""}
-								</Typography>
-								
-								{/* Campo Floup - Status e Etapa Atual */}
-								<div style={{ marginTop: 12, marginBottom: 8 }}>
-									<Typography variant="subtitle1" gutterBottom>
-										<b>Floup</b>
-									</Typography>
-									{loadingFloup ? (
-										<CircularProgress size={20} />
-									) : activeFloup ? (
-										<TextField
-											fullWidth
-											disabled
-											variant="outlined"
-											margin="dense"
-											value={`${activeFloup.name || 'Floup'} - Etapa ${(activeFloup.activeSchedule?.currentStepIndex || 0) + 1} de ${(activeFloup.steps || []).length}`}
-											helperText={
-												activeFloup.activeSchedule?.nextRunAt 
-													? `Próxima execução: ${format(new Date(activeFloup.activeSchedule.nextRunAt), "dd/MM/yyyy 'às' HH:mm")}`
-													: "Floup ativo"
-											}
-											InputProps={{
-												style: {
-													borderColor: '#ff9800',
-													borderWidth: '2px',
-													borderStyle: 'solid'
-												}
-											}}
-										/>
-									) : (
-										<TextField
-											fullWidth
-											disabled
-											variant="outlined"
-											margin="dense"
-											value="Nenhum Floup ativo"
-											helperText="Este contato não está em nenhum Floup no momento"
-											InputProps={{
-												style: {
-													borderColor: '#ccc',
-													borderWidth: '1px',
-													borderStyle: 'solid'
-												}
-											}}
-										/>
-									)}
-								</div>
-
-								{/* <Typography variant="subtitle1" gutterBottom>{i18n.t("contactModal.form.customer_portfolio")}</Typography> */}
-								{/* <div style={{ marginTop: 10 }}>
-									<AsyncSelect url="/users" dictKey={"users"}
-										initialValue={values.user} width="100%" label={i18n.t("contactModal.form.attendant")}
-										onChange={(event, value) => setFieldValue("userId", value ? value.id : null)} />
-								</div>
-								<div style={{ marginTop: 10 }}>
-									<AsyncSelect url="/queue" dictKey={null}
-										initialValue={values.queue} width="100%" label={i18n.t("contactModal.form.queue")}
-										onChange={(event, value) => setFieldValue("queueId", value ? value.id : null)} />
-								</div> */}
-								<Typography
-									style={{ marginBottom: 8, marginTop: 12 }}
-									variant="subtitle1"
-								>
-									{i18n.t("contactModal.form.extraInfo")}
-								</Typography>
-
-								<FieldArray name="extraInfo">
-									{({ push, remove }) => (
-										<>
-											{values.extraInfo &&
-												values.extraInfo.length > 0 &&
-												values.extraInfo.map((info, index) => (
-													<div
-														className={classes.extraAttr}
-														key={`${index}-info`}
-													>
-														<Field
-															as={TextField}
-															label={i18n.t("contactModal.form.extraName")}
-															name={`extraInfo[${index}].name`}
-															variant="outlined"
-															margin="dense"
-															className={classes.textField}
-														/>
-														<Field
-															as={TextField}
-															label={i18n.t("contactModal.form.extraValue")}
-															name={`extraInfo[${index}].value`}
-															variant="outlined"
-															margin="dense"
-															className={classes.textField}
-														/>
-														<IconButton
-															size="small"
-															onClick={() => remove(index)}
-														>
-															<DeleteOutlineIcon />
-														</IconButton>
-													</div>
-												))}
-											<div className={classes.extraAttr}>
-												<Button
-													style={{ flex: 1, marginTop: 8 }}
-													variant="outlined"
-													color="primary"
-													onClick={() => push({ name: "", value: "" })}
+												renderInput={(params) => (
+													<TextField
+														{...params}
+														label="Atendente responsável"
+														placeholder="Digite para filtrar"
+														variant="outlined"
+														InputProps={{
+															...params.InputProps,
+															endAdornment: (
+																<React.Fragment>
+																	{loading ? <CircularProgress color="inherit" size={18} /> : null}
+																	{params.InputProps.endAdornment}
+																</React.Fragment>
+															),
+														}}
+													/>
+												)}
+											/>
+										</Grid>
+										<Grid xs={12} sm={6} item>
+											<FormControl variant="outlined" size="small" fullWidth disabled={!selectedUser}>
+												<InputLabel>Fila da carteira</InputLabel>
+												<Select
+													value={selectedQueue || ""}
+													onChange={(e) => setSelectedQueue(e.target.value)}
+													label="Fila da carteira"
 												>
-													{`+ ${i18n.t("contactModal.buttons.addExtraInfo")}`}
-												</Button>
+													{filasDisponiveis.map((queue) => (
+														<MenuItem key={queue.id} value={queue.id}>
+															{queue.name}
+														</MenuItem>
+													))}
+												</Select>
+											</FormControl>
+										</Grid>
+									</Grid>
+								</div>
+
+								<div className={classes.secao}>
+									<div className={classes.secaoTitulo}>Atendimento</div>
+									<div className={classes.linhaSwitch}>
+										<div>
+											<div style={{ fontWeight: 600, fontSize: 14 }}>
+												{i18n.t("contactModal.form.chatBotContact")}
 											</div>
-										</>
-									)}
-								</FieldArray>
+											<div className={classes.tituloSub}>
+												O chatbot não responde automaticamente a este contato.
+											</div>
+										</div>
+										<Switch
+											color="primary"
+											checked={disableBot}
+											onChange={() => setDisableBot(!disableBot)}
+											name="disableBot"
+										/>
+									</div>
+									<div className={classes.chips}>
+										<Chip
+											size="small"
+											variant="outlined"
+											label={`${i18n.t("contactModal.form.whatsapp")} ${contact?.whatsapp ? contact.whatsapp.name : "-"}`}
+										/>
+										<Chip
+											size="small"
+											variant="outlined"
+											label={`${i18n.t("contactModal.form.termsLGDP")} ${
+												contact?.lgpdAcceptedAt
+													? format(new Date(contact.lgpdAcceptedAt), "dd/MM/yyyy 'às' HH:mm")
+													: "-"
+											}`}
+										/>
+									</div>
+									<div className={classes.floup}>
+										<b>Floup:</b>{" "}
+										{loadingFloup ? (
+											<CircularProgress size={14} />
+										) : activeFloup ? (
+											<>
+												{`${activeFloup.name || "Floup"} - etapa ${(activeFloup.activeSchedule?.currentStepIndex || 0) + 1} de ${(activeFloup.steps || []).length}`}
+												{activeFloup.activeSchedule?.nextRunAt
+													? ` (próxima execução: ${format(new Date(activeFloup.activeSchedule.nextRunAt), "dd/MM/yyyy 'às' HH:mm")})`
+													: ""}
+											</>
+										) : (
+											"nenhum ativo para este contato."
+										)}
+									</div>
+								</div>
+
+								<div className={classes.secao}>
+									<div className={classes.secaoTitulo}>{i18n.t("contactModal.form.extraInfo")}</div>
+									<FieldArray name="extraInfo">
+										{({ push, remove }) => (
+											<>
+												{values.extraInfo &&
+													values.extraInfo.length > 0 &&
+													values.extraInfo.map((info, index) => (
+														<Grid container spacing={1} alignItems="center" key={`${index}-info`}>
+															<Grid item xs={5}>
+																<Field
+																	as={TextField}
+																	label={i18n.t("contactModal.form.extraName")}
+																	name={`extraInfo[${index}].name`}
+																	variant="outlined"
+																	size="small"
+																	fullWidth
+																/>
+															</Grid>
+															<Grid item xs={6}>
+																<Field
+																	as={TextField}
+																	label={i18n.t("contactModal.form.extraValue")}
+																	name={`extraInfo[${index}].value`}
+																	variant="outlined"
+																	size="small"
+																	fullWidth
+																/>
+															</Grid>
+															<Grid item xs={1}>
+																<IconButton size="small" title="Remover" onClick={() => remove(index)}>
+																	<DeleteOutlineIcon />
+																</IconButton>
+															</Grid>
+														</Grid>
+													))}
+												<div>
+													<Button
+														variant="outlined"
+														color="primary"
+														size="small"
+														onClick={() => push({ name: "", value: "" })}
+													>
+														{`+ ${i18n.t("contactModal.buttons.addExtraInfo")}`}
+													</Button>
+												</div>
+											</>
+										)}
+									</FieldArray>
+								</div>
 							</DialogContent>
-							<DialogActions>
+							<DialogActions className={classes.acoes}>
 								<Button
 									onClick={handleClose}
 									color="secondary"
@@ -683,10 +702,7 @@ const ContactModal = ({ open, onClose, contactId, initialValues, onSave }) => {
 										? `${i18n.t("contactModal.buttons.okEdit")}`
 										: `${i18n.t("contactModal.buttons.okAdd")}`}
 									{isSubmitting && (
-										<CircularProgress
-											size={24}
-											className={classes.buttonProgress}
-										/>
+										<CircularProgress size={24} className={classes.buttonProgress} />
 									)}
 								</Button>
 							</DialogActions>
