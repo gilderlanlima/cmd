@@ -5,6 +5,7 @@ import Contact from "../../models/Contact";
 import ContactCustomField from "../../models/ContactCustomField";
 import Message from "../../models/Message";
 import Ticket from "../../models/Ticket";
+import TicketTraking from "../../models/TicketTraking";
 import Whatsapp from "../../models/Whatsapp";
 import FindOrCreateTicketService from "../TicketServices/FindOrCreateTicketService";
 import CreateMessageService from "../MessageServices/CreateMessageService";
@@ -161,7 +162,7 @@ export const mensagensDoVisitante = async (whatsapp: Whatsapp, visitorId: string
 
   const tickets = await Ticket.findAll({
     where: { contactId: contact.id, whatsappId: whatsapp.id },
-    attributes: ["id"]
+    attributes: ["id", "status", "updatedAt"]
   });
   if (tickets.length === 0) return [];
 
@@ -176,12 +177,30 @@ export const mensagensDoVisitante = async (whatsapp: Whatsapp, visitorId: string
     limit: 100
   });
 
-  return mensagens.map(m => ({
-    id: m.id,
-    body: m.body,
-    fromMe: Boolean(m.fromMe),
-    createdAt: m.createdAt
-  }));
+  const itens: { id: number | string; body: string; fromMe: boolean; kind: string; createdAt: Date }[] =
+    mensagens.map(m => ({
+      id: m.id,
+      body: m.body,
+      fromMe: Boolean(m.fromMe),
+      kind: "message",
+      createdAt: m.createdAt
+    }));
+
+  // Atendimento encerrado no CRM: aparece na conversa com data e hora (chave estavel por ticket).
+  const fechados = tickets.filter(t => t.status === "closed");
+  const tracking = fechados.length
+    ? await TicketTraking.findAll({ where: { ticketId: { [Op.in]: fechados.map(t => t.id) } } })
+    : [];
+  fechados.forEach(t => {
+    const quando =
+      tracking
+        .filter(tr => tr.ticketId === t.id && (tr.finishedAt || tr.closedAt))
+        .map(tr => tr.finishedAt || tr.closedAt)
+        .sort((x, y) => new Date(y).getTime() - new Date(x).getTime())[0] || t.updatedAt;
+    itens.push({ id: `closed-${t.id}`, body: "", fromMe: true, kind: "closed", createdAt: new Date(quando) });
+  });
+
+  return itens.sort((x, y) => new Date(x.createdAt).getTime() - new Date(y.createdAt).getTime());
 };
 
 export const registrarRespostaDoAtendente = async (ticket: Ticket, body: string): Promise<void> => {

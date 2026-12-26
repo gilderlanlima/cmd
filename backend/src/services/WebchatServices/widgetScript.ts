@@ -49,6 +49,7 @@ export const widgetScript = `(function () {
     '.list{flex:1;overflow-y:auto;padding:14px;background:#f5f6f8;display:flex;flex-direction:column;gap:8px}' +
     '.m{max-width:80%;padding:8px 12px;border-radius:12px;font-size:14px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word}' +
     '.m.them{background:#fff;color:#1f2937;align-self:flex-start;border-bottom-left-radius:4px}' +
+    '.note{align-self:center;font-size:12px;color:#6b7280;background:#e9ecf1;border-radius:10px;padding:4px 12px;margin:4px 0}' +
     '.m.me{color:#fff;align-self:flex-end;border-bottom-right-radius:4px}' +
     '.form{display:flex;gap:8px;padding:10px;border-top:1px solid #e5e7eb;background:#fff}' +
     '.form input{flex:1;border:1px solid #d1d5db;border-radius:20px;padding:9px 14px;font-size:14px;outline:none}' +
@@ -87,6 +88,21 @@ export const widgetScript = `(function () {
 
   function precisaDeDados() { return !store.name || !store.phone; }
 
+  function fmt(iso) {
+    var d = new Date(iso);
+    function z(n) { return ("0" + n).slice(-2); }
+    return z(d.getDate()) + "/" + z(d.getMonth() + 1) + "/" + d.getFullYear() + " as " + z(d.getHours()) + ":" + z(d.getMinutes());
+  }
+
+  function note(text) {
+    var d = document.createElement("div");
+    d.className = "note";
+    d.textContent = text;
+    var list = $("list");
+    list.appendChild(d);
+    list.scrollTop = list.scrollHeight;
+  }
+
   function showChat() {
     $("name").style.display = "none";
     $("list").style.display = "flex";
@@ -99,6 +115,10 @@ export const widgetScript = `(function () {
       r.messages.forEach(function (m) {
         if (seen[m.id]) return;
         seen[m.id] = true;
+        if (m.kind === "closed") {
+          note("Atendimento encerrado em " + fmt(m.createdAt));
+          return;
+        }
         lastId = Math.max(lastId, m.id);
         bubble(m.body, !m.fromMe);
         if (m.fromMe && !open) unseen++;

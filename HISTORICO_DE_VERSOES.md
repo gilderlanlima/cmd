@@ -2,6 +2,13 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.7.1
+
+- `feat: Web Chat avisa o visitante quando o atendimento e encerrado`
+
+Quando o atendente encerra o ticket no CRM, o chat do visitante mostra
+"Atendimento encerrado em dd/mm/aaaa as hh:mm" na conversa.
+
 ## 3.7.0
 
 - `feat: Web Chat pede o WhatsApp e mostra o nome da empresa do cliente`
