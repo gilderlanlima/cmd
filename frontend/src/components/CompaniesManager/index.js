@@ -206,7 +206,7 @@ export function CompanyForm(props) {
       >
         {(values, setValues) => (
           <Form className={classes.fullWidth}>
-            <Grid spacing={1} justifyContent="center" container>
+            <Grid spacing={1} justifyContent="flex-start" container>
               <Grid xs={12} sm={6} md={3} item>
                 <Field
                   as={TextField}
@@ -386,7 +386,7 @@ export function CompanyForm(props) {
 
               <Grid xs={12} item>
                 <Grid justifyContent="flex-end" spacing={1} container>
-                  <Grid xs={4} md={1} item>
+                  <Grid xs="auto" item>
                     <ButtonWithSpinner
                       className={classes.fullWidth}
                       style={{ marginTop: 7 }}
@@ -399,7 +399,7 @@ export function CompanyForm(props) {
                   </Grid>
                   {record.id !== undefined ? (
                     <>
-                      <Grid xs={6} md={1} item>
+                      <Grid xs="auto" item>
                         <ButtonWithSpinner
                           style={{ marginTop: 7 }}
                           className={classes.fullWidth}
@@ -412,7 +412,7 @@ export function CompanyForm(props) {
                           {i18n.t("compaies.table.delete")}
                         </ButtonWithSpinner>
                       </Grid>
-                      <Grid xs={6} md={2} item>
+                      <Grid xs="auto" item>
                         <ButtonWithSpinner
                           style={{ marginTop: 7 }}
                           className={classes.fullWidth}
@@ -424,7 +424,7 @@ export function CompanyForm(props) {
                           {i18n.t("compaies.table.dueDate")}
                         </ButtonWithSpinner>
                       </Grid>
-                      {/* <Grid xs={6} md={1} item>
+                      {/* <Grid xs="auto" item>
                         <ButtonWithSpinner
                           style={{ marginTop: 7 }}
                           className={classes.fullWidth}
@@ -438,7 +438,7 @@ export function CompanyForm(props) {
                       </Grid> */}
                     </>
                   ) : null}
-                  <Grid xs={6} md={1} item>
+                  <Grid xs="auto" item>
                     <ButtonWithSpinner
                       className={classes.fullWidth}
                       style={{ marginTop: 7 }}

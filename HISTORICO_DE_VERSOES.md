@@ -2,6 +2,12 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.11.0
+
+- `fix: carteira desatrelada nao volta mais e ajustes de layout em Contatos, Empresas e Planos`
+
+Ao remover o atendente da carteira e salvar, o servidor recriava o vinculo antigo; agora a carteira nao segue junto com os dados do contato. Lista de contatos com foto/inicial, carteira em etiqueta, acoes em uma linha com dicas e icone do Web Chat. Formularios de Empresas e Planos com campos alinhados.
+
 ## 3.10.4
 
 - `fix: layout dos horarios de atendimento das filas e conexoes`

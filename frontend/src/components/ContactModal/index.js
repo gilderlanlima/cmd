@@ -334,17 +334,14 @@ const ContactModal = ({ open, onClose, contactId, initialValues, onSave }) => {
 		  }
 
 		  if (contactId) {
+			// A carteira nao segue junto com os dados do contato: o servidor recriaria a que foi removida.
+			const { contactWallets, ...dadosSemCarteira } = contactData;
+
+			await api.put(`/contacts/${contactId}`, dadosSemCarteira);
+
 			if (!selectedUser && !selectedQueue) {
-			  delete contact.contactWallets;
 			  await api.delete(`/contacts/wallet/${contactId}`);
-			}
-	  
-			const { contactWallets, ...valuesWithoutWallets } = contactData;
-			delete contact.contactWallets;
-	  
-			await api.put(`/contacts/${contactId}`, contactData);
-	  
-			if (selectedUser && selectedQueue && selectedUser !== null && selectedQueue !== null) {
+			} else if (selectedUser && selectedQueue) {
 			  await api.put(`/contacts/wallet/${contactId}`, {
 				wallets: {
 				  userId: selectedUser.id,
@@ -352,9 +349,9 @@ const ContactModal = ({ open, onClose, contactId, initialValues, onSave }) => {
 				},
 			  });
 			}
-	  
+
 			handleClose();
-	  
+
 		  } else {
 			delete contactData.contactWallets;
 	  

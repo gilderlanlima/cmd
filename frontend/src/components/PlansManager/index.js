@@ -116,7 +116,7 @@ export function PlanManagerForm(props) {
                     <Grid spacing={1} justifyContent="flex-start" container>
 
                         {/* PUBLICO */}
-                        <Grid xs={12} sm={6} md={1} xl={1} item>
+                        <Grid xs={12} sm={6} md={2} xl={2} item>
                             <FormControl margin="dense" variant="outlined" fullWidth>
                                 <InputLabel htmlFor="status-selection">{i18n.t("plans.form.public")}</InputLabel>
                                 <Field
@@ -134,7 +134,7 @@ export function PlanManagerForm(props) {
                         </Grid>
 
                         {/* TRIAL */}
-                        <Grid xs={12} sm={6} md={1} xl={1} item>
+                        <Grid xs={12} sm={6} md={2} xl={2} item>
                             <FormControl margin="dense" variant="outlined" fullWidth>
                                 <InputLabel htmlFor="trial-selection">Trial</InputLabel>
                                 <Field
@@ -152,7 +152,7 @@ export function PlanManagerForm(props) {
                         </Grid>
 
                         {/* TRIAL DAYS */}
-                        <Grid xs={12} sm={6} md={1} xl={1} item>
+                        <Grid xs={12} sm={6} md={2} xl={2} item>
                             <Field
                                 as={TextField}
                                 label={i18n.t("plans.form.trialDays")}
@@ -167,7 +167,7 @@ export function PlanManagerForm(props) {
                         </Grid>
 
                         {/* NOME */}
-                        <Grid xs={12} sm={6} md={3} xl={3} item>
+                        <Grid xs={12} sm={6} md={6} xl={6} item>
                             <Field
                                 as={TextField}
                                 label={i18n.t("plans.form.name")}
@@ -179,7 +179,7 @@ export function PlanManagerForm(props) {
                         </Grid>
 
                         {/* USUARIOS */}
-                        <Grid xs={12} sm={6} md={1} item>
+                        <Grid xs={12} sm={6} md={3} item>
                             <Field
                                 as={TextField}
                                 label={i18n.t("plans.form.users")}
@@ -192,7 +192,7 @@ export function PlanManagerForm(props) {
                         </Grid>
 
                         {/* CONEXOES */}
-                        <Grid xs={12} sm={6} md={1} item>
+                        <Grid xs={12} sm={6} md={3} item>
                             <Field
                                 as={TextField}
                                 label={i18n.t("plans.form.connections")}
@@ -205,7 +205,7 @@ export function PlanManagerForm(props) {
                         </Grid>
 
                         {/* FILAS */}
-                        <Grid xs={12} sm={6} md={1} item>
+                        <Grid xs={12} sm={6} md={3} item>
                             <Field
                                 as={TextField}
                                 label="Filas"
@@ -218,7 +218,7 @@ export function PlanManagerForm(props) {
                         </Grid>
 
                         {/* VALOR */}
-                        <Grid xs={12} sm={6} md={1} item>
+                        <Grid xs={12} sm={6} md={3} item>
                             <Field
                                 as={TextField}
                                 label="Valor"

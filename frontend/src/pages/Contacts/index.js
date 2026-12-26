@@ -21,7 +21,7 @@ import Avatar from "@material-ui/core/Avatar";
 import Dialog from "@material-ui/core/Dialog";
 import DialogContent from "@material-ui/core/DialogContent";
 import DialogTitle from "@material-ui/core/DialogTitle";
-import { Facebook, Instagram, WhatsApp, Close } from "@material-ui/icons";
+import { Facebook, Instagram, WhatsApp, Close, ChatBubbleOutline } from "@material-ui/icons";
 import SearchIcon from "@material-ui/icons/Search";
 import TextField from "@material-ui/core/TextField";
 import InputAdornment from "@material-ui/core/InputAdornment";
@@ -923,11 +923,13 @@ const Contacts = () => {
                     </TableCell>
                     <TableCell className={classes.idCell}>{contact.id}</TableCell>
                     <TableCell className={classes.avatarCell} align="center">
-                      <Avatar 
-                        src={`${contact?.urlPicture}`}
+                      <Avatar
+                        src={contact?.urlPicture || contact?.profilePicUrl || undefined}
                         className={classes.clickableAvatar}
                         onClick={() => handleOpenImageModal(contact?.urlPicture, contact.name)}
-                      />
+                      >
+                        {(contact.name || "?").trim().charAt(0).toUpperCase()}
+                      </Avatar>
                     </TableCell>
                     <TableCell>{contact.name}</TableCell>
                     <TableCell align="center">
@@ -991,13 +993,27 @@ const Contacts = () => {
                       )}
                     </TableCell>
                     <TableCell align="center">
-                      {contact.contactWallets && contact.contactWallets.length > 0 
-                        ? contact.contactWallets[0].wallet?.name || "Usuário não encontrado"
-                        : "Não atribuído"}
+                      {contact.contactWallets && contact.contactWallets.length > 0 ? (
+                        <span
+                          style={{
+                            background: "rgba(19,75,245,0.1)",
+                            color: "#134BF5",
+                            fontWeight: 600,
+                            fontSize: "0.75rem",
+                            borderRadius: 999,
+                            padding: "3px 10px",
+                          }}
+                        >
+                          {contact.contactWallets[0].wallet?.name || "Usuário não encontrado"}
+                        </span>
+                      ) : (
+                        <span style={{ color: "#94A3B8", fontSize: "0.8rem" }}>Não atribuído</span>
+                      )}
                     </TableCell>
-                    <TableCell align="center">
+                    <TableCell align="center" style={{ whiteSpace: "nowrap" }}>
                       <IconButton
                         size="small"
+                        title="Abrir conversa"
                         disabled={!contact.active}
                         onClick={() => {
                           setContactTicket(contact);
@@ -1013,16 +1029,21 @@ const Contacts = () => {
                         {contact.channel === "facebook" && (
                           <Facebook style={{ color: "blue" }} />
                         )}
+                        {contact.channel === "webchat" && (
+                          <ChatBubbleOutline style={{ color: "#134BF5" }} />
+                        )}
                       </IconButton>
 
                       <IconButton
                         size="small"
+                        title="Editar contato"
                         onClick={() => hadleEditContact(contact.id)}
                       >
-                        <EditIcon color="secondary" />
+                        <EditIcon color="primary" />
                       </IconButton>
                       <IconButton
                         size="small"
+                        title={contact.active ? "Bloquear contato" : "Desbloquear contato"}
                         onClick={
                           contact.active
                             ? () => {
@@ -1036,9 +1057,9 @@ const Contacts = () => {
                         }
                       >
                         {contact.active ? (
-                          <BlockIcon color="secondary" />
+                          <BlockIcon color="action" />
                         ) : (
-                          <CheckCircleIcon color="secondary" />
+                          <CheckCircleIcon color="primary" />
                         )}
                       </IconButton>
                       <Can
@@ -1047,12 +1068,13 @@ const Contacts = () => {
                         yes={() => (
                           <IconButton
                             size="small"
+                            title="Excluir contato"
                             onClick={(e) => {
                               setConfirmOpen(true);
                               setDeletingContact(contact);
                             }}
                           >
-                            <DeleteOutlineIcon color="secondary" />
+                            <DeleteOutlineIcon color="error" />
                           </IconButton>
                         )}
                       />
