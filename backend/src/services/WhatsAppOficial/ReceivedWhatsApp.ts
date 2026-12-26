@@ -1,4 +1,5 @@
 import path from "path";
+import AtrelarLeadSiteService from "../ContactServices/AtrelarLeadSiteService";
 import Whatsapp from "../../models/Whatsapp";
 import logger from "../../utils/logger";
 import Contact from "../../models/Contact";
@@ -369,6 +370,8 @@ export class ReceibedWhatsAppService {
             const settings = await CompaniesSettings.findOne({
                 where: { companyId }
             });
+
+            await AtrelarLeadSiteService(contact.id, message.text, companyId);
 
             const ticket = await FindOrCreateTicketService(
                 contact,

@@ -2,6 +2,12 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.15.0
+
+- `feat: pedido de teste do site entra na carteira da fila BOLSOOS`
+
+Quando chega a mensagem do formulario Solicitar teste do site do BolsoOS, o contato e atrelado automaticamente a carteira da fila BOLSOOS (sem atendente fixo) e o ticket nasce pendente nessa fila. Vale para WhatsApp normal e oficial.
+
 ## 3.14.0
 
 - `feat: acoes rapidas para contatos selecionados`

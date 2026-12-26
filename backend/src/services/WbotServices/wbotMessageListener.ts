@@ -40,6 +40,7 @@ import SendWhatsAppMessage from "./SendWhatsAppMessage";
 import { sendFacebookMessage } from "../FacebookServices/sendFacebookMessage";
 import moment from "moment";
 import Queue from "../../models/Queue";
+import AtrelarLeadSiteService from "../ContactServices/AtrelarLeadSiteService";
 import FindOrCreateATicketTrakingService from "../TicketServices/FindOrCreateATicketTrakingService";
 import VerifyCurrentSchedule from "../CompanyService/VerifyCurrentSchedule";
 import Campaign from "../../models/Campaign";
@@ -3900,6 +3901,10 @@ const handleMessage = async (
       },
       order: [["id", "DESC"]]
     });
+
+    if (!msg.key.fromMe && !groupContact) {
+      await AtrelarLeadSiteService(contact.id, bodyMessage, companyId);
+    }
 
     const mutex = new Mutex();
     // Inclui a busca de ticket aqui, se realmente não achar um ticket, então vai para o findorcreate
