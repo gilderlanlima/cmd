@@ -6,6 +6,7 @@ import ContactCustomField from "../../models/ContactCustomField";
 import Message from "../../models/Message";
 import Ticket from "../../models/Ticket";
 import TicketTraking from "../../models/TicketTraking";
+import User from "../../models/User";
 import UserRating from "../../models/UserRating";
 import Whatsapp from "../../models/Whatsapp";
 import FindOrCreateTicketService from "../TicketServices/FindOrCreateTicketService";
@@ -177,7 +178,7 @@ export const mensagensDoVisitante = async (whatsapp: Whatsapp, visitorId: string
 
   const tickets = await Ticket.findAll({
     where: { contactId: contact.id, whatsappId: whatsapp.id },
-    attributes: ["id", "status", "updatedAt"]
+    attributes: ["id", "status", "updatedAt", "userId"]
   });
   if (tickets.length === 0) return [];
 
@@ -225,6 +226,31 @@ export const mensagensDoVisitante = async (whatsapp: Whatsapp, visitorId: string
       rated: avaliados.some(a => a.ticketId === t.id)
     });
   });
+
+  // Atendente que aceitou o ticket: avisa o visitante com o nome dele (chave estavel por ticket e atendente).
+  const abertos = tickets.filter(t => t.status !== "closed" && t.userId);
+  if (abertos.length) {
+    const usuarios = await User.findAll({
+      where: { id: { [Op.in]: abertos.map(t => t.userId) } },
+      attributes: ["id", "name"]
+    });
+    const iniciados = await TicketTraking.findAll({ where: { ticketId: { [Op.in]: abertos.map(t => t.id) } } });
+    abertos.forEach(t => {
+      const nome = usuarios.find(u => u.id === t.userId)?.name;
+      if (!nome) return;
+      const inicio = iniciados
+        .filter(tr => tr.ticketId === t.id && tr.startedAt)
+        .map(tr => tr.startedAt)
+        .sort((x, y) => new Date(y).getTime() - new Date(x).getTime())[0];
+      itens.push({
+        id: `agent-${t.id}-${t.userId}`,
+        body: nome,
+        fromMe: true,
+        kind: "agent",
+        createdAt: new Date(inicio || t.updatedAt)
+      });
+    });
+  }
 
   return itens.sort((x, y) => new Date(x.createdAt).getTime() - new Date(y.createdAt).getTime());
 };

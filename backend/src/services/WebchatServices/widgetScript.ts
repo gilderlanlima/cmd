@@ -83,10 +83,23 @@ export const widgetScript = `(function () {
     var d = document.createElement("div");
     d.className = "m " + (mine ? "me" : "them");
     if (mine) d.style.background = color;
-    d.textContent = text;
+    fmtText(d, text);
     var list = $("list");
     list.appendChild(d);
     list.scrollTop = list.scrollHeight;
+  }
+
+  // *texto* vira negrito (como no WhatsApp); monta nos de texto, sem innerHTML.
+  function fmtText(el, text) {
+    String(text).split(/(\\*[^*\\n]+\\*)/).forEach(function (p) {
+      if (p.length > 2 && p.charAt(0) === "*" && p.charAt(p.length - 1) === "*") {
+        var b = document.createElement("b");
+        b.textContent = p.slice(1, -1);
+        el.appendChild(b);
+      } else if (p) {
+        el.appendChild(document.createTextNode(p));
+      }
+    });
   }
 
   function precisaDeDados() { return !store.name || !store.phone; }
@@ -153,6 +166,10 @@ export const widgetScript = `(function () {
       r.messages.forEach(function (m) {
         if (seen[m.id]) return;
         seen[m.id] = true;
+        if (m.kind === "agent") {
+          note(m.body + " esta atendendo voce");
+          return;
+        }
         if (m.kind === "closed") {
           note("Atendimento encerrado em " + fmt(m.createdAt));
           if (!m.rated) rateBox(m.ticketId);

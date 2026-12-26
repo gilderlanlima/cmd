@@ -2,6 +2,12 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.9.0
+
+- `feat: Web Chat mostra o atendente que aceitou e aplica negrito`
+
+O visitante ve "Nome esta atendendo voce" quando um atendente aceita o ticket (e de novo se for transferido). Texto entre asteriscos aparece em negrito.
+
 ## 3.8.2
 
 - `fix: lista de atendimentos mostra o atendente antes da fila`
