@@ -2,6 +2,12 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.10.3
+
+- `fix: lista de atendentes da carteira aparecia atras da janela e foto do contato`
+
+A lista de atendentes e de filas abria por tras da janela do contato e ficava invisivel; agora aparece na frente. O cadastro mostra a foto do contato e ja escolhe a primeira fila do atendente.
+
 ## 3.10.2
 
 - `fix: carteira de cliente encontra o atendente e novo layout do cadastro de contato`

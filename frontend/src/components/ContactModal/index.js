@@ -196,6 +196,7 @@ const ContactModal = ({ open, onClose, contactId, initialValues, onSave }) => {
 	const [searchParam, setSearchParam] = useState("");
 	const [activeFloup, setActiveFloup] = useState(null);
 	const [loadingFloup, setLoadingFloup] = useState(false);
+	const [fotoComErro, setFotoComErro] = useState(false);
 
 
 	useEffect(() => {
@@ -203,6 +204,8 @@ const ContactModal = ({ open, onClose, contactId, initialValues, onSave }) => {
 			isMounted.current = false;
 		};
 	}, []);
+
+	useEffect(() => setFotoComErro(false), [contactId, open]);
 
 	// Atendentes: carrega a lista ao abrir e refina pelo que for digitado (sem minimo de letras).
 	useEffect(() => {
@@ -379,6 +382,7 @@ const ContactModal = ({ open, onClose, contactId, initialValues, onSave }) => {
 	  };
 
 	const inicial = (contact.name || "?").trim().charAt(0).toUpperCase();
+	const fotoUrl = fotoComErro ? null : contact.urlPicture || contact.profilePicUrl || null;
 
 	return (
 		<div className={classes.root}>
@@ -403,7 +407,20 @@ const ContactModal = ({ open, onClose, contactId, initialValues, onSave }) => {
 				style={{ zIndex: 10003, position: "fixed" }}
 			>
 				<div className={classes.titulo} id="form-dialog-title">
-					<div className={classes.avatar}>{contactId ? inicial : "+"}</div>
+					<div className={classes.avatar}>
+						{contactId && fotoUrl ? (
+							<img
+								src={fotoUrl}
+								alt={contact.name}
+								onError={() => setFotoComErro(true)}
+								style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }}
+							/>
+						) : contactId ? (
+							inicial
+						) : (
+							"+"
+						)}
+					</div>
 					<div>
 						<div className={classes.tituloTexto}>
 							{contactId
@@ -513,6 +530,7 @@ const ContactModal = ({ open, onClose, contactId, initialValues, onSave }) => {
 												options={options}
 												loading={loading}
 												autoHighlight
+												slotProps={{ popper: { style: { zIndex: 10010 } } }}
 												getOptionLabel={(option) => option?.name || ""}
 												isOptionEqualToValue={(option, value) => option.id === value.id}
 												filterOptions={(opts) => opts}
@@ -530,7 +548,7 @@ const ContactModal = ({ open, onClose, contactId, initialValues, onSave }) => {
 													setSelectedQueue(
 														filas.some((f) => f.id === selectedQueue)
 															? selectedQueue
-															: filas.length === 1
+															: filas.length > 0
 															? filas[0].id
 															: ""
 													);
@@ -568,6 +586,7 @@ const ContactModal = ({ open, onClose, contactId, initialValues, onSave }) => {
 													value={selectedQueue || ""}
 													onChange={(e) => setSelectedQueue(e.target.value)}
 													label="Fila da carteira"
+													MenuProps={{ style: { zIndex: 10010 } }}
 												>
 													{filasDisponiveis.map((queue) => (
 														<MenuItem key={queue.id} value={queue.id}>
