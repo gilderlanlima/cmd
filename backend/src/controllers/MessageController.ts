@@ -17,6 +17,7 @@ import { Mutex } from "async-mutex";
 import ListMessagesService from "../services/MessageServices/ListMessagesService";
 import ShowTicketService from "../services/TicketServices/ShowTicketService";
 import DeleteWhatsAppMessage from "../services/WbotServices/DeleteWhatsAppMessage";
+import { registrarRespostaDoAtendente } from "../services/WebchatServices/WebchatService";
 import SendWhatsAppMedia from "../services/WbotServices/SendWhatsAppMedia";
 import SendWhatsAppMessage from "../services/WbotServices/SendWhatsAppMessage";
 import CreateMessageService from "../services/MessageServices/CreateMessageService";
@@ -234,6 +235,9 @@ export const store = async (req: Request, res: Response): Promise<Response> => {
   SetTicketMessagesAsRead(ticket);
 
   try {
+    if (medias && ticket.channel === "webchat" && isPrivate === "false") {
+      throw new Error("O Web Chat aceita apenas texto por enquanto.");
+    }
     if (medias) {
       await Promise.all(
         medias.map(async (media: Express.Multer.File, index) => {
@@ -311,6 +315,8 @@ export const store = async (req: Request, res: Response): Promise<Response> => {
         await SendWhatsAppOficialMessage({
           body, ticket, quotedMsg, type: !isNil(vCard) ? 'contacts' : 'text', media: null, vCard
         })
+      } else if (ticket.channel === "webchat" && isPrivate === "false") {
+        await registrarRespostaDoAtendente(ticket, body);
       } else if (isPrivate === "true") {
         const messageData = {
           wid: `PVT${ticket.updatedAt.toString().replace(' ', '')}`,

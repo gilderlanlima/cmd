@@ -2,6 +2,15 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.6.0
+
+- `feat: canal Web Chat com codigo de instalacao para o site`
+
+Novo canal Web Chat: em Conexoes, o botao Codigo de instalacao gera um script para
+colar no site. O visitante abre o bate-papo (botao flutuante), informa o nome e conversa;
+cada conversa vira um ticket do canal e as respostas do atendente aparecem para o
+visitante em segundos. So texto por enquanto.
+
 ## 3.5.1
 
 - `feat: empresa gerenciada leva a conexao para a conta da plataforma`

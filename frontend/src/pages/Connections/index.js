@@ -403,6 +403,17 @@ const Connections = () => {
     setQrModalOpen(false);
   }, [setQrModalOpen, setSelectedWhatsApp]);
 
+  const [webchatCode, setWebchatCode] = useState(null);
+
+  const handleWebchatCode = async (whatsApp) => {
+    try {
+      const { data } = await api.get(`/whatsapp/${whatsApp.id}/webchat-code`);
+      setWebchatCode({ name: whatsApp.name, snippet: data.snippet });
+    } catch (err) {
+      toastError(err);
+    }
+  };
+
   const handleEditWhatsApp = (whatsApp) => {
     setChannel(whatsApp.channel)
     setSelectedWhatsApp(whatsApp);
@@ -618,6 +629,16 @@ const Connections = () => {
             Configurar canal
           </Button>
         )}
+        {whatsApp.channel === "webchat" && (
+          <Button
+            size="small"
+            variant="contained"
+            color="primary"
+            onClick={() => handleWebchatCode(whatsApp)}
+          >
+            Código de instalação
+          </Button>
+        )}
         {(whatsApp.channel === "facebook" || whatsApp.channel === "instagram") &&
           whatsApp.status === "CONNECTED" && (
             <Chip
@@ -754,6 +775,46 @@ const Connections = () => {
 
   return (
     <MainContainer>
+      <Dialog open={Boolean(webchatCode)} onClose={() => setWebchatCode(null)} maxWidth="sm" fullWidth>
+        <DialogTitle>Código de instalação do Web Chat</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" color="textSecondary" style={{ marginBottom: 12 }}>
+            Cole este código no HTML do seu site, antes de fechar a tag body. O botão de bate-papo aparece no canto da
+            página e as conversas chegam nos tickets da conexão {webchatCode?.name}.
+          </Typography>
+          <pre
+            style={{
+              whiteSpace: "pre-wrap",
+              wordBreak: "break-all",
+              padding: 12,
+              borderRadius: 8,
+              background: "rgba(0,0,0,0.05)",
+              fontSize: 12,
+              margin: 0,
+            }}
+          >
+            {webchatCode?.snippet}
+          </pre>
+        </DialogContent>
+        <DialogActions>
+          <Button
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(webchatCode.snippet);
+                toast.success("Código copiado.");
+              } catch (e) {
+                toast.error("Não foi possível copiar. Selecione o texto e copie manualmente.");
+              }
+            }}
+          >
+            Copiar código
+          </Button>
+          <Button color="primary" variant="contained" onClick={() => setWebchatCode(null)}>
+            Fechar
+          </Button>
+        </DialogActions>
+      </Dialog>
+
       <ConfirmationModal
         title={confirmModalInfo.title}
         open={confirmModalOpen}

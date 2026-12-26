@@ -14,6 +14,7 @@ import "./database";
 import uploadConfig from "./config/upload";
 import AppError from "./errors/AppError";
 import routes from "./routes";
+import { webchatPublicRoutes } from "./routes/webchatRoutes";
 import logger from "./utils/logger";
 import { messageQueue, sendScheduledMessages } from "./queues";
 import BullQueue from "./libs/queue"
@@ -73,6 +74,9 @@ if (String(process.env.BULL_BOARD).toLocaleLowerCase() === 'true' && process.env
 // }));
 
 app.use(compression()); // Compressão HTTP
+
+// Web Chat publico (widget no site do cliente): precisa vir antes do CORS restrito abaixo.
+app.use("/webchat", bodyParser.json({ limit: "20kb" }), webchatPublicRoutes);
 app.use(bodyParser.json({ limit: '5mb' })); // Aumentar o limite de carga para 5 MB
 app.use(bodyParser.urlencoded({ limit: '5mb', extended: true }));
 app.use(
