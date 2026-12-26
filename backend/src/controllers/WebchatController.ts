@@ -34,7 +34,12 @@ export const enviar = async (req: Request, res: Response): Promise<Response> => 
   const whatsapp = await conexaoDoToken(req.params.token);
   limitarTaxa(`${req.ip}:${whatsapp.id}`);
   const visitorId = validarVisitante(req.body?.visitorId);
-  const { id } = await receberDoVisitante(whatsapp, visitorId, req.body?.name, req.body?.body);
+  const { id } = await receberDoVisitante(
+    whatsapp,
+    visitorId,
+    { name: req.body?.name, phone: req.body?.phone, company: req.body?.company },
+    req.body?.body
+  );
   return res.json({ id });
 };
 

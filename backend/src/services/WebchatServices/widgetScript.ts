@@ -27,6 +27,12 @@ export const widgetScript = `(function () {
     });
   }
 
+  // O site pode informar quem esta logado: window.BosWebchat = { name, phone, company }.
+  var ctx = window.BosWebchat || {};
+  if (ctx.name && !store.name) store.name = String(ctx.name);
+  if (ctx.phone && !store.phone) store.phone = String(ctx.phone);
+  if (ctx.company) store.company = String(ctx.company);
+
   var color = "#0B5FFF", title = "Atendimento", greeting = "Ola! Como podemos ajudar?";
   var host = document.createElement("div");
   host.style.cssText = "position:fixed;right:20px;bottom:20px;z-index:2147483000;";
@@ -49,10 +55,10 @@ export const widgetScript = `(function () {
     '.form button{border:0;border-radius:20px;color:#fff;padding:0 16px;font-size:14px;cursor:pointer}' +
     '.name{padding:20px;display:flex;flex-direction:column;gap:10px;background:#fff;flex:1;justify-content:center}' +
     '.name p{margin:0;color:#374151;font-size:14px}.name input{border:1px solid #d1d5db;border-radius:8px;padding:10px;font-size:14px;outline:none}' +
-    '.name button{border:0;border-radius:8px;color:#fff;padding:10px;font-size:14px;cursor:pointer}' +
+    '.err{color:#c62828 !important;font-size:12px !important;min-height:14px}.name button{border:0;border-radius:8px;color:#fff;padding:10px;font-size:14px;cursor:pointer}' +
     '</style>' +
     '<div class="panel" id="panel"><div class="head" id="head"><span id="title"></span><button class="x" id="close" aria-label="Fechar">&times;</button></div>' +
-    '<div class="name" id="name"><p>Para começar, como podemos te chamar?</p><input id="nameInput" maxlength="60" placeholder="Seu nome"><button id="nameBtn">Iniciar conversa</button></div>' +
+    '<div class="name" id="name"><p>Para começar, nos diga como falar com você.</p><input id="nameInput" maxlength="60" placeholder="Seu nome"><input id="phoneInput" maxlength="20" inputmode="tel" placeholder="Seu WhatsApp com DDD"><p class="err" id="err"></p><button id="nameBtn">Iniciar conversa</button></div>' +
     '<div class="list" id="list" style="display:none"></div>' +
     '<form class="form" id="form" style="display:none"><input id="text" maxlength="2000" placeholder="Digite sua mensagem" autocomplete="off"><button type="submit" id="send">Enviar</button></form></div>' +
     '<button class="btn" id="launcher" aria-label="Abrir chat"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.8-.9L3 20l1.1-4.8A8.4 8.4 0 1 1 21 11.5z"/></svg><span class="badge" id="badge"></span></button>';
@@ -79,6 +85,8 @@ export const widgetScript = `(function () {
     list.scrollTop = list.scrollHeight;
   }
 
+  function precisaDeDados() { return !store.name || !store.phone; }
+
   function showChat() {
     $("name").style.display = "none";
     $("list").style.display = "flex";
@@ -104,15 +112,25 @@ export const widgetScript = `(function () {
   function toggle(v) {
     open = v;
     $("panel").classList.toggle("open", v);
-    if (v) { unseen = 0; poll(); if (store.name) { showChat(); $("text").focus(); } }
+    if (v) { unseen = 0; poll(); if (!precisaDeDados()) { showChat(); $("text").focus(); } else { prepararForm(); } }
   }
 
   $("launcher").onclick = function () { toggle(!open); };
   $("close").onclick = function () { toggle(false); };
+  function prepararForm() {
+    $("nameInput").style.display = store.name ? "none" : "block";
+    $("phoneInput").style.display = store.phone ? "none" : "block";
+    if (store.name) $("nameInput").value = store.name;
+    if (store.phone) $("phoneInput").value = store.phone;
+  }
+
   $("nameBtn").onclick = function () {
-    var n = $("nameInput").value.trim();
-    if (!n) return;
-    store.name = n; save(); showChat(); $("text").focus();
+    var n = (store.name || $("nameInput").value).trim();
+    var p = String(store.phone || $("phoneInput").value).replace(/\\D/g, "");
+    if (!n) { $("err").textContent = "Informe seu nome."; return; }
+    if (p.length < 10 || p.length > 13) { $("err").textContent = "Informe o WhatsApp com DDD, por exemplo 11 91234-5678."; return; }
+    $("err").textContent = "";
+    store.name = n; store.phone = p; save(); showChat(); $("text").focus();
   };
   $("form").onsubmit = function (e) {
     e.preventDefault();
@@ -122,7 +140,7 @@ export const widgetScript = `(function () {
     api("/messages", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ visitorId: store.id, name: store.name, body: t })
+      body: JSON.stringify({ visitorId: store.id, name: store.name, phone: store.phone, company: store.company, body: t })
     }).then(poll).catch(function () { bubble("Nao foi possivel enviar. Tente novamente.", false); });
   };
 
@@ -130,8 +148,8 @@ export const widgetScript = `(function () {
     color = c.color || color; title = c.title || title; greeting = c.greeting || greeting; paint();
   }).catch(function () { paint(); });
 
-  if (store.name) { showChat(); }
+  if (!precisaDeDados()) { showChat(); }
   poll();
-  timer = setInterval(function () { if (open || store.name) poll(); }, 4000);
+  timer = setInterval(function () { if (open || !precisaDeDados()) poll(); }, 4000);
 })();
 `;

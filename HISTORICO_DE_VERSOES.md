@@ -2,6 +2,15 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.7.0
+
+- `feat: Web Chat pede o WhatsApp e mostra o nome da empresa do cliente`
+
+O chat agora pede nome e WhatsApp (com DDD). O site pode informar quem esta logado em
+`window.BosWebchat = { name, company, phone }`: o chat nao pergunta o que ja sabe e o nome
+do contato aparece como "Nome - Empresa". WhatsApp e empresa ficam nas informacoes do
+contato e numa nota interna no primeiro atendimento.
+
 ## 3.6.1
 
 - `fix: conexao Web Chat nasce conectada em vez de ficar Conectando`

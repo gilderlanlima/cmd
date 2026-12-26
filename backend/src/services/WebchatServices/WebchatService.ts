@@ -2,6 +2,7 @@ import crypto from "crypto";
 import AppError from "../../errors/AppError";
 import CompaniesSettings from "../../models/CompaniesSettings";
 import Contact from "../../models/Contact";
+import ContactCustomField from "../../models/ContactCustomField";
 import Message from "../../models/Message";
 import Ticket from "../../models/Ticket";
 import Whatsapp from "../../models/Whatsapp";
@@ -44,39 +45,95 @@ export const validarVisitante = (visitorId: unknown): string => {
   return id;
 };
 
-const contatoDoVisitante = async (whatsapp: Whatsapp, visitorId: string, nome?: string): Promise<Contact> => {
+export interface DadosDoVisitante {
+  name?: string;
+  phone?: string;
+  company?: string;
+}
+
+const limpar = (v: unknown, max: number): string => String(v || "").replace(/\s+/g, " ").trim().slice(0, max);
+
+const gravarInfo = async (contactId: number, name: string, value: string): Promise<void> => {
+  if (!value) return;
+  const atual = await ContactCustomField.findOne({ where: { contactId, name } });
+  if (atual) {
+    if (atual.value !== value) await atual.update({ value });
+  } else {
+    await ContactCustomField.create({ contactId, name, value } as any);
+  }
+};
+
+const contatoDoVisitante = async (
+  whatsapp: Whatsapp,
+  visitorId: string,
+  dados: DadosDoVisitante
+): Promise<{ contact: Contact; novo: boolean }> => {
   const number = `wc${visitorId}`;
-  const existente = await Contact.findOne({ where: { companyId: whatsapp.companyId, number } });
-  if (existente) {
-    const limpo = (nome || "").trim().slice(0, 60);
-    if (limpo && existente.name !== limpo) await existente.update({ name: limpo });
-    return existente;
+  const nome = limpar(dados.name, 60);
+  const empresa = limpar(dados.company, 80);
+  const telefone = String(dados.phone || "").replace(/\D/g, "");
+  if (telefone && (telefone.length < 10 || telefone.length > 15)) throw new AppError("ERR_WEBCHAT_PHONE", 400);
+
+  // O nome mostrado na lista de atendimentos ja traz a empresa, quando o site a informa.
+  const nomeExibido = nome ? (empresa ? `${nome} - ${empresa}` : nome) : "";
+
+  let contact = await Contact.findOne({ where: { companyId: whatsapp.companyId, number } });
+  const novo = !contact;
+
+  if (!contact) {
+    if (!telefone) throw new AppError("ERR_WEBCHAT_PHONE", 400);
+    contact = await Contact.create({
+      name: nomeExibido || `Visitante ${visitorId.slice(0, 6)}`,
+      number,
+      isGroup: false,
+      companyId: whatsapp.companyId,
+      channel: "webchat",
+      whatsappId: whatsapp.id
+    } as any);
+  } else if (nomeExibido && contact.name !== nomeExibido) {
+    await contact.update({ name: nomeExibido });
   }
 
-  return Contact.create({
-    name: (nome || "").trim().slice(0, 60) || `Visitante ${visitorId.slice(0, 6)}`,
-    number,
-    isGroup: false,
-    companyId: whatsapp.companyId,
-    channel: "webchat",
-    whatsappId: whatsapp.id
-  } as any);
+  await gravarInfo(contact.id, "WhatsApp", telefone);
+  await gravarInfo(contact.id, "Empresa", empresa);
+
+  return { contact, novo };
 };
 
 export const receberDoVisitante = async (
   whatsapp: Whatsapp,
   visitorId: string,
-  nome: string | undefined,
+  dados: DadosDoVisitante,
   texto: string
 ): Promise<{ id: number }> => {
   const body = String(texto || "").trim().slice(0, 2000);
   if (!body) throw new AppError("ERR_WEBCHAT_EMPTY", 400);
 
-  const contact = await contatoDoVisitante(whatsapp, visitorId, nome);
+  const { contact, novo } = await contatoDoVisitante(whatsapp, visitorId, dados);
   const settings = await CompaniesSettings.findOne({ where: { companyId: whatsapp.companyId } });
   const ticket = await FindOrCreateTicketService(
     contact, whatsapp, 1, whatsapp.companyId, null, null, null, "webchat", false, false, settings, false, false
   );
+
+  // Nota interna com os dados de contato, so na primeira conversa do visitante.
+  if (novo) {
+    const telefone = String(dados.phone || "").replace(/\D/g, "");
+    const empresa = limpar(dados.company, 80);
+    await CreateMessageService({
+      companyId: whatsapp.companyId,
+      messageData: {
+        wid: `WCN-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`,
+        ticketId: ticket.id,
+        contactId: undefined,
+        body: `Dados do contato (Web Chat)\nNome: ${limpar(dados.name, 60) || "-"}\nWhatsApp: ${telefone}${empresa ? `\nEmpresa: ${empresa}` : ""}`,
+        fromMe: true,
+        read: true,
+        mediaType: "extendedTextMessage",
+        ack: 2,
+        isPrivate: true
+      }
+    });
+  }
 
   const message = await CreateMessageService({
     companyId: whatsapp.companyId,
