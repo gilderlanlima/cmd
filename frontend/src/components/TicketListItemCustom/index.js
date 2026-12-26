@@ -738,6 +738,17 @@ const TicketListItemCustom = ({ setTabOpen, ticket }) => {
               >
                 {renderLastMessage()}
                 <span className={classes.secondaryContentSecond}>
+                  {ticket?.user && (
+                    <span className={classes.userBadge}>
+                      <Avatar
+                        src={assigneeAvatar}
+                        className={classes.userBadgeAvatar}
+                      >
+                        {ticket.user?.name?.charAt(0)?.toUpperCase()}
+                      </Avatar>
+                      {ticket.user?.name.toUpperCase()}
+                    </span>
+                  )}
                   {
                     <Badge
                       style={{
@@ -752,17 +763,6 @@ const TicketListItemCustom = ({ setTabOpen, ticket }) => {
                         : `${i18n.t("momentsUser.noqueue")}`}
                     </Badge>
                   }
-                  {ticket?.user && (
-                    <span className={classes.userBadge}>
-                      <Avatar
-                        src={assigneeAvatar}
-                        className={classes.userBadgeAvatar}
-                      >
-                        {ticket.user?.name?.charAt(0)?.toUpperCase()}
-                      </Avatar>
-                      {ticket.user?.name.toUpperCase()}
-                    </span>
-                  )}
                 </span>
               </Typography>
 

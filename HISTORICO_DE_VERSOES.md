@@ -2,6 +2,10 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.8.2
+
+- `fix: lista de atendimentos mostra o atendente antes da fila`
+
 ## 3.8.1
 
 - `fix: aviso das 24h da Meta so aparece no WhatsApp Oficial`
