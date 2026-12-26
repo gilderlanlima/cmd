@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import * as Yup from "yup";
 
 import AppError from "../../errors/AppError";
@@ -222,6 +223,12 @@ const CreateWhatsAppService = async ({
     } catch (err: any) {
       throw new AppError(err.message);
     }
+  }
+
+  // Web Chat nao tem sessao a parear: nasce conectado e com o token do codigo de instalacao.
+  if (channel === "webchat") {
+    status = "CONNECTED";
+    if (!token) token = `wc_${crypto.randomBytes(16).toString("hex")}`;
   }
 
   const whatsapp = await Whatsapp.create(

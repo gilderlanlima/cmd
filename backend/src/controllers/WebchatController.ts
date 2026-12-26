@@ -55,8 +55,8 @@ export const codigoDeInstalacao = async (req: Request, res: Response): Promise<R
   });
   if (!whatsapp) throw new AppError("ERR_WAPP_NOT_FOUND", 404);
 
-  if (!whatsapp.token) {
-    await whatsapp.update({ token: gerarTokenDoCanal(), status: "CONNECTED" });
+  if (!whatsapp.token || whatsapp.status !== "CONNECTED") {
+    await whatsapp.update({ token: whatsapp.token || gerarTokenDoCanal(), status: "CONNECTED" });
   }
 
   const snippet = `<script src="${baseDaApi()}/webchat/widget.js?token=${whatsapp.token}" async></script>`;

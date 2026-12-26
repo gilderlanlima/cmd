@@ -2,6 +2,13 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.6.1
+
+- `fix: conexao Web Chat nasce conectada em vez de ficar Conectando`
+
+Web Chat nao pareia sessao, entao a conexao agora nasce Conectada e ja com o token do codigo
+de instalacao. Migracao corrige as conexoes Web Chat ja criadas.
+
 ## 3.6.0
 
 - `feat: canal Web Chat com codigo de instalacao para o site`
