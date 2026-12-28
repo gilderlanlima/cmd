@@ -235,6 +235,7 @@ const Ticket = () => {
           droppedFiles={dragDropFiles}
           contactId={contact.id}
           whatsappId={ticket.whatsappId}
+          isGroup={ticket.isGroup}
         />
       </>
     );

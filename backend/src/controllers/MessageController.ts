@@ -1,3 +1,5 @@
+import { jidUser, resolveNames, Mention } from "../helpers/GroupMentions";
+import GetTicketWbot from "../helpers/GetTicketWbot";
 import { Request, Response } from "express";
 import AppError from "../errors/AppError";
 import fs from "fs";
@@ -60,6 +62,7 @@ interface TokenPayload {
 }
 
 type MessageData = {
+  mentions?: Mention[];
   body: string;
   fromMe: boolean;
   read: boolean;
@@ -190,9 +193,31 @@ const isAudioFile = (media: Express.Multer.File): boolean => {
   return false;
 };
 
+export const groupMentions = async (req: Request, res: Response): Promise<Response> => {
+  const { ticketId } = req.params;
+  const { companyId } = req.user;
+  const ticket = await ShowTicketService(ticketId, companyId);
+
+  if (!ticket.isGroup || ticket.channel !== "whatsapp") {
+    return res.json([]);
+  }
+
+  const wbot = await GetTicketWbot(ticket);
+  const { participants } = await wbot.groupMetadata(`${ticket.contact.number}@g.us`);
+  const own = [wbot.user?.id, (wbot.user as any)?.lid].filter(Boolean).map(jidUser);
+  const ids = participants.map(p => p.id).filter(id => !own.includes(jidUser(id)));
+  const names = await resolveNames(ids, companyId, ticket.contactId);
+
+  return res.json(
+    ids
+      .map(id => ({ id, name: names.get(jidUser(id)) || jidUser(id) }))
+      .sort((a, b) => a.name.localeCompare(b.name))
+  );
+};
+
 export const store = async (req: Request, res: Response): Promise<Response> => {
   const { ticketId } = req.params;
-  const { body, quotedMsg, vCard, isPrivate = "false" }: MessageData = req.body;
+  const { body, quotedMsg, vCard, mentions, isPrivate = "false" }: MessageData = req.body;
   const medias = req.files as Express.Multer.File[];
   const { companyId } = req.user;
 
@@ -310,7 +335,7 @@ export const store = async (req: Request, res: Response): Promise<Response> => {
     } else {
       // Tratamento para mensagens sem mídia (código existente)
       if (ticket.channel === "whatsapp" && isPrivate === "false") {
-        await SendWhatsAppMessage({ body, ticket, quotedMsg, vCard });
+        await SendWhatsAppMessage({ body, ticket, quotedMsg, vCard, mentions });
       } else if (ticket.channel == 'whatsapp_oficial' && isPrivate === "false") {
         await SendWhatsAppOficialMessage({
           body, ticket, quotedMsg, type: !isNil(vCard) ? 'contacts' : 'text', media: null, vCard

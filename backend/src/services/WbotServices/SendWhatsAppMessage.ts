@@ -9,6 +9,7 @@ import Contact from "../../models/Contact";
 import { isNil } from "lodash";
 
 import formatBody from "../../helpers/Mustache";
+import { applyMentions, Mention } from "../../helpers/GroupMentions";
 import logger from "../../utils/logger";
 import { ENABLE_LID_DEBUG } from "../../config/debug";
 import { normalizeJid } from "../../utils";
@@ -20,6 +21,7 @@ interface Request {
   msdelay?: number;
   vCard?: Contact;
   isForwarded?: boolean;
+  mentions?: Mention[];
 }
 
 const SendWhatsAppMessage = async ({
@@ -28,7 +30,8 @@ const SendWhatsAppMessage = async ({
   quotedMsg,
   msdelay,
   vCard,
-  isForwarded = false
+  isForwarded = false,
+  mentions: groupMentions
 }: Request): Promise<WAMessage> => {
 
   let options = {};
@@ -174,13 +177,20 @@ const SendWhatsAppMessage = async ({
     }
   };
   
+  // Marcacoes em grupo. Vao dentro do contextInfo, que sobrescreve "mentions"
+  const { text, mentionedJid } = applyMentions(
+    formatBody(body, ticket),
+    ticket.isGroup ? groupMentions : []
+  );
+
   try {
     await delay(msdelay);
     const sentMessage = await wbot.sendMessage(
       jid,
       {
-        text: formatBody(body, ticket),
+        text,
         contextInfo: {
+          ...(mentionedJid.length ? { mentionedJid } : {}),
           forwardingScore: isForwarded ? 2 : 0,
           isForwarded: isForwarded ? true : false
         }

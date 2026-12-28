@@ -498,6 +498,7 @@ const MessageInput = ({
   contactId,
   ticketChannel,
   whatsappId,
+  isGroup,
 }) => {
   const classes = useStyles();
   const theme = useTheme();
@@ -505,6 +506,12 @@ const MessageInput = ({
   const isMounted = useRef(true);
 
   const [inputMessage, setInputMessage] = useState("");
+  // Marcacoes (@) em grupos
+  const [members, setMembers] = useState(null);
+  const [mentionQuery, setMentionQuery] = useState(null);
+  const [mentionIndex, setMentionIndex] = useState(0);
+  const [mentions, setMentions] = useState([]);
+  const membersTicket = useRef(null);
   const [showEmoji, setShowEmoji] = useState(false);
   const [templateModalOpen, setTemplateModalOpen] = useState(false);
   const [templates, setTemplates] = useState([]);
@@ -1014,8 +1021,74 @@ const MessageInput = ({
   };
 
   const handleChangeInput = useCallback((e) => {
-    setInputMessage(e.target.value);
-  }, []);
+    const { value, selectionStart } = e.target;
+    setInputMessage(value);
+
+    if (!isGroup || ticketChannel !== "whatsapp") return;
+    const match = value.slice(0, selectionStart).match(/(?:^|\s)@([^@\n]{0,30})$/);
+    const query = match && !/^\s|\s$/.test(match[1]) ? match[1] : null;
+    setMentionQuery(query);
+    setMentionIndex(0);
+
+    if (query !== null && membersTicket.current !== ticketId) {
+      membersTicket.current = ticketId;
+      setMembers(null);
+      api
+        .get(`/messages-mentions/${ticketId}`)
+        .then(({ data }) => {
+          if (membersTicket.current === ticketId) setMembers(data);
+        })
+        .catch((err) => {
+          membersTicket.current = null;
+          toastError(err);
+        });
+    }
+  }, [isGroup, ticketChannel, ticketId]);
+
+  useEffect(() => {
+    setMentionQuery(null);
+    setMentions([]);
+    setMembers(null);
+    membersTicket.current = null;
+  }, [ticketId]);
+
+  const plain = (text) =>
+    text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const suggestions =
+    mentionQuery !== null && inputMessage && members
+      ? members.filter((m) => plain(m.name).includes(plain(mentionQuery))).slice(0, 30)
+      : [];
+
+  const selectMention = (member) => {
+    const input = inputRef.current;
+    const caret = input ? input.selectionStart : inputMessage.length;
+    const before = inputMessage.slice(0, caret).replace(/@[^@\n]*$/, `@${member.name} `);
+    setInputMessage(before + inputMessage.slice(caret));
+    setMentions((prev) => [...prev.filter((m) => m.id !== member.id), member]);
+    setMentionQuery(null);
+    setTimeout(() => {
+      if (input) {
+        input.focus();
+        input.setSelectionRange(before.length, before.length);
+      }
+    }, 0);
+  };
+
+  const handleMentionKeyDown = (e) => {
+    if (!suggestions.length) return false;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      const step = e.key === "ArrowDown" ? 1 : -1;
+      setMentionIndex((i) => (i + step + suggestions.length) % suggestions.length);
+    } else if (e.key === "Enter" || e.key === "Tab") {
+      selectMention(suggestions[mentionIndex] || suggestions[0]);
+    } else if (e.key === "Escape") {
+      setMentionQuery(null);
+    } else {
+      return false;
+    }
+    e.preventDefault();
+    return true;
+  };
 
   const handlePrivateMessage = (e) => {
     if (isTicketPending()) {
@@ -1338,6 +1411,7 @@ const MessageInput = ({
           : sendMessage,
       quotedMsg: replyingMessage,
       isPrivate: (privateMessage || isTicketPending()) ? "true" : "false",
+      mentions: mentions.filter((m) => sendMessage.includes(`@${m.name}`)),
     };
 
     try {
@@ -1350,6 +1424,8 @@ const MessageInput = ({
       
       // ✅ Limpar campos apenas se envio foi bem sucedido
       setInputMessage("");
+      setMentions([]);
+      setMentionQuery(null);
       setShowEmoji(false);
       setLoading(false);
       setReplyingMessage(null);
@@ -2582,7 +2658,9 @@ const MessageInput = ({
                         (ticketStatus === "open" || ticketStatus === "group") &&
                           handleInputPaste(e);
                       }}
-                      onKeyDown={handleKeyDown}
+                      onKeyDown={(e) => {
+                        if (!handleMentionKeyDown(e)) handleKeyDown(e);
+                      }}
                       onKeyUp={handleKeyUp}
                       onMouseUp={handleMouseUp}
                       onSelect={handleSelectText}
@@ -2594,6 +2672,29 @@ const MessageInput = ({
                       }}
                       spellCheck={true}
                     />
+                    {suggestions.length > 0 && (
+                      <ul className={classes.messageQuickAnswersWrapper}>
+                        {suggestions.map((member, index) => (
+                          <li
+                            key={member.id}
+                            ref={(el) => index === mentionIndex && el && el.scrollIntoView({ block: "nearest" })}
+                            className={classes.messageQuickAnswersWrapperItem}
+                            style={{ listStyle: "none" }}
+                          >
+                            <div
+                              className={classes.quickAnswerItem}
+                              style={index === mentionIndex ? { backgroundColor: theme.palette.action.selected } : undefined}
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                selectMention(member);
+                              }}
+                            >
+                              <Box className={classes.quickAnswerText}>@{member.name}</Box>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                     {typeBar ? (
                       <ul className={classes.messageQuickAnswersWrapper}>
                         {typeBar.map((value, index) => {

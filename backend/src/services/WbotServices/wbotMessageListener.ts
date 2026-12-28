@@ -1,3 +1,4 @@
+import { namesInBody } from "../../helpers/GroupMentions";
 import path, { join } from "path";
 import { readFile } from "fs";
 import fs from "fs";
@@ -1055,7 +1056,7 @@ export const verifyMediaMessage = async (
       console.log(msg);
     }
 
-    const body = getBodyMessage(msg);
+    const body = await namesInBody(getBodyMessage(msg), msg, ticket);
 
     // ✅ CORRIGIDO: Extrair apenas o nome do arquivo do caminho completo
     let mediaFilename = media.filename;
@@ -1170,7 +1171,7 @@ export const verifyMessage = async (
 ) => {
   const io = getIO();
   const quotedMsg = await verifyQuotedMessage(msg);
-  const body = getBodyMessage(msg);
+  const body = await namesInBody(getBodyMessage(msg), msg, ticket);
   const companyId = ticket.companyId;
 
   const messageData = {

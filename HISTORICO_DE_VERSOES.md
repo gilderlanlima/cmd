@@ -2,6 +2,12 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.17.0
+
+- `feat: marcar participantes com @ nos grupos`
+
+Nos atendimentos de grupo, digitar @ abre a lista de participantes. O marcado e avisado no WhatsApp, e o CRM mostra o nome no lugar do numero.
+
 ## 3.16.0
 
 - `feat: barra lateral do atendimento pode mostrar conexao, fila ou atendente`
