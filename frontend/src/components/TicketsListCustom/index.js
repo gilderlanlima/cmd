@@ -162,6 +162,11 @@ const reducer = (state, action) => {
     if (action.type === "LOAD_TICKETS") {
         const newTickets = action.payload;
 
+        // Primeira pagina e a verdade do servidor: remove o que ja saiu da lista
+        if (action.replace) {
+            state.length = 0;
+        }
+
         newTickets.forEach((ticket) => {
             const ticketIndex = state.findIndex((t) => t.id === ticket.id);
             if (ticketIndex !== -1) {
@@ -343,6 +348,7 @@ const TicketsListCustom = (props) => {
             dispatch({
                 type: "LOAD_TICKETS",
                 payload: tickets,
+                replace: Number(pageNumber) === 1,
                 status,
                 sortDir: sortTickets
             });

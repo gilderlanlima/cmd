@@ -134,7 +134,10 @@ const CreateOrUpdateContactService = async ({
       //     `[RDS-LID] Contato encontrado: id=${contact.id}, number=${contact.number}, jid=${contact.remoteJid}, lid=${contact.lid}`
       //   );
       // }
-      contact.remoteJid = fallbackRemoteJid;
+      // Achado pelo LID: nao grava o LID como se fosse o telefone do contato
+      if (isGroup || cleanNumber === contact.number || !contact.remoteJid) {
+        contact.remoteJid = fallbackRemoteJid;
+      }
       if (!contact.lid) {
         contact.lid = lid;
       }

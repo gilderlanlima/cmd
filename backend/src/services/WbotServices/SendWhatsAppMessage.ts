@@ -13,6 +13,7 @@ import { applyMentions, Mention } from "../../helpers/GroupMentions";
 import logger from "../../utils/logger";
 import { ENABLE_LID_DEBUG } from "../../config/debug";
 import { normalizeJid } from "../../utils";
+import { getJidOf } from "./getJidOf";
 
 interface Request {
   body: string;
@@ -45,8 +46,7 @@ const SendWhatsAppMessage = async ({
   }
 
   // Sempre envie para o JID tradicional
-  let jid = `${contactNumber.number}@${ticket.isGroup ? "g.us" : "s.whatsapp.net"}`;
-  jid = normalizeJid(jid);
+  const jid = getJidOf(ticket.isGroup ? `${contactNumber.number}@g.us` : contactNumber);
 
   if (ENABLE_LID_DEBUG) {
     logger.info(

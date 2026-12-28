@@ -1,16 +1,23 @@
 import io from "socket.io-client";
-import api from "../services/api";
 import { getBackendUrl } from "../config";
 
 
+// Lido na hora de cada conexao: no login o socket podia ser criado antes do
+// token existir, e o servidor recusava todas as tentativas seguintes
+function currentToken() {
+  try {
+    const token = JSON.parse(localStorage.getItem("token"));
+    return token ? `Bearer ${token}` : "";
+  } catch (e) {
+    return "";
+  }
+}
+
 class SocketWorker {
   constructor(companyId , userId) {
-    const sessionToken = api.defaults.headers.Authorization
-
     if (!SocketWorker.instance) {
       this.companyId = companyId
       this.userId = userId
-      this.token = sessionToken
       this.socket = null;
       this.configureSocket();
       this.eventListeners = {}; // Armazena os ouvintes de eventos registrados
@@ -32,8 +39,10 @@ class SocketWorker {
       // transports: ["websocket", "polling", "flashsocket"],
       // pingTimeout: 18000,
       // pingInterval: 18000,
-      query: { userId: this.userId, token: this.token }
+      query: this.buildQuery()
     });
+
+    this.socket.io.on("reconnect_attempt", () => this.refreshToken());
 
     this.socket.on("connect", () => {
       console.log("Conectado ao servidor Socket.IO");
@@ -43,6 +52,14 @@ class SocketWorker {
       console.log("Desconectado do servidor Socket.IO");
       this.reconnectAfterDelay();
     });
+  }
+
+  buildQuery() {
+    return { userId: this.userId, token: currentToken() };
+  }
+
+  refreshToken() {
+    this.socket.io.opts.query = this.buildQuery();
   }
 
   // Adiciona um ouvinte de eventos
@@ -114,6 +131,7 @@ class SocketWorker {
   // Quando o servidor encerra a conexao, o socket.io nao reconecta sozinho
   reopen() {
     if (this.socket && !this.socket.connected) {
+      this.refreshToken();
       this.socket.connect();
     }
   }

@@ -163,6 +163,16 @@ async function resolveContact(
       });
     }
     console.log("[DEBUG RODRIGO] foundContact", foundContact?.id)
+    if (!isLid && !foundContact) {
+      // O LID pode chegar com cara de telefone (@s.whatsapp.net)
+      const lidOwner = await Contact.findOne({
+        where: { companyId, lid: `${number}@lid` }
+      });
+      if (lidOwner) {
+        return lidOwner;
+      }
+    }
+
     if (isLid) {
       if (foundContact) {
         return updateContact(foundContact, {

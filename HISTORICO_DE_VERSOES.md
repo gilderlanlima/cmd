@@ -2,6 +2,12 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.19.1
+
+- `fix: tela volta a atualizar sozinha e imagens chegam ao destinatario`
+
+A conexao em tempo real era aberta sem o token e recusada pelo servidor. Anexos usavam o LID como telefone, nao eram entregues e criavam um contato duplicado.
+
 ## 3.19.0
 
 - `feat: novo layout do painel do contato e da barra de digitacao`

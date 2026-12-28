@@ -9,28 +9,22 @@ export function getJidOf(reference: string | Contact | Ticket): string {
   let isGroup = false;
 
   // Extrair endereço e flag de grupo com base no tipo da referência
-  if (reference instanceof Contact) {
-    isGroup = reference.isGroup;
+  const contact =
+    reference instanceof Contact
+      ? reference
+      : reference instanceof Ticket
+      ? reference.contact
+      : null;
 
-    if (reference.remoteJid && reference.remoteJid.includes("@")) {
-      if (ENABLE_LID_DEBUG) {
-        logger.info(`[RDS-LID] getJidOf - Usando remoteJid do contato: ${reference.remoteJid}`);
-      }
-      return normalizeJid(reference.remoteJid);
+  if (contact) {
+    isGroup = reference instanceof Ticket ? reference.isGroup : contact.isGroup;
+    address = contact.number;
+
+    // Sem telefone conhecido, o "numero" guardado e o proprio LID
+    const lid = (contact.lid || "").split("@")[0];
+    if (!isGroup && lid && lid === contact.number) {
+      return `${lid}@lid`;
     }
-
-    address = reference.number;
-  } else if (reference instanceof Ticket) {
-    isGroup = reference.isGroup;
-
-    if (reference.contact?.remoteJid && reference.contact.remoteJid.includes("@")) {
-      if (ENABLE_LID_DEBUG) {
-        logger.info(`[RDS-LID] getJidOf - Usando remoteJid do ticket.contact: ${reference.contact.remoteJid}`);
-      }
-      return normalizeJid(reference.contact.remoteJid);
-    }
-
-    address = reference.contact.number;
   }
 
   if (typeof address !== "string") {
