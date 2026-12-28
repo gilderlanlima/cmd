@@ -3,7 +3,6 @@ import { i18n } from "../../translate/i18n";
 import { 
     Avatar, 
     CardHeader, 
-    Grid,
     Dialog,
     DialogContent,
 } from "@material-ui/core";
@@ -27,6 +26,12 @@ const useStyles = makeStyles((theme) => ({
         height: "auto",
         maxWidth: "500px",
         borderRadius: theme.spacing(1),
+    },
+    headerContent: {
+        minWidth: 0,
+    },
+    headerAvatar: {
+        marginRight: 10,
     },
     clickableAvatar: {
         cursor: "pointer",
@@ -59,9 +64,10 @@ const TicketInfo = ({ contact, ticket, onClick }) => {
         return (
             <CardHeader
                 onClick={onClick}
-                style={{ cursor: "pointer" }}
-                titleTypographyProps={{ noWrap: true }}
-                subheaderTypographyProps={{ noWrap: true }}
+                style={{ cursor: "pointer", padding: "0 4px" }}
+                classes={{ content: classes.headerContent, avatar: classes.headerAvatar }}
+                titleTypographyProps={{ noWrap: true, style: { fontSize: 15, fontWeight: 600 } }}
+                subheaderTypographyProps={{ noWrap: true, style: { fontSize: 12 } }}
                 avatar={
                     <Avatar 
                         src={contact?.urlPicture} 
@@ -70,9 +76,7 @@ const TicketInfo = ({ contact, ticket, onClick }) => {
                         onClick={handleImageClick}
                     />
                 }
-                title={`${(contact?.name && contact.name.length > 12) ? 
-                    `${contact.name.substring(0, 12)}...` : 
-                    contact?.name || '(sem contato)'} #${ticket?.id}`}
+                title={`${contact?.name || '(sem contato)'} #${ticket?.id}`}
                 subheader={[
                     ticket?.user && `${i18n.t("messagesList.header.assignedTo")} ${ticket?.user?.name}`,
                     contact?.contactWallets && contact.contactWallets.length > 0
@@ -90,12 +94,7 @@ const TicketInfo = ({ contact, ticket, onClick }) => {
 
     return (
         <React.Fragment>
-            <Grid container alignItems="center" spacing={10}>
-                {/* Conteúdo do contato à esquerda */}
-                <Grid item xs={6}>
-                    {renderCardReader()}
-                </Grid>
-            </Grid>
+            {renderCardReader()}
 
             {/* Modal da Imagem */}
             <Dialog

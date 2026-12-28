@@ -16,10 +16,9 @@ const useStyles = makeStyles((theme) => ({
     maxHeight: 30,
   },
   queueSelectContainer: {
-    minWidth: 120,
+    minWidth: 0,
     maxWidth: 200,
     width: '100%',
-    marginTop: -4,
     [theme.breakpoints.down('sm')]: {
       minWidth: 100,
       maxWidth: 150,
@@ -40,7 +39,7 @@ const TicketsQueueSelect = ({
 
   return (
     <div className={classes.queueSelectContainer}>
-      <FormControl fullWidth margin="dense">
+      <FormControl fullWidth margin="none">
         <Select
           multiple
           displayEmpty
@@ -48,8 +47,9 @@ const TicketsQueueSelect = ({
           value={selectedQueueIds}
           onChange={handleChange}
           style={{
-            borderRadius: 8,
-            height: 30,
+            borderRadius: 9,
+            height: 34,
+            fontSize: 13,
           }}
           MenuProps={{
             anchorOrigin: {

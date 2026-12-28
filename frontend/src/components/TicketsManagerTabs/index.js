@@ -13,6 +13,9 @@ import {
   Grid,
   Tooltip,
   Switch,
+  Menu,
+  MenuItem,
+  ListItemIcon,
 } from "@material-ui/core";
 import {
   Group,
@@ -24,6 +27,9 @@ import {
   Add as AddIcon,
   TextRotateUp,
   TextRotationDown,
+  MoreVert as MoreVertIcon,
+  Close as CloseIcon,
+  FilterList as FilterListIcon,
   Android as AndroidIcon,
 } from "@material-ui/icons";
 import VisibilityIcon from "@material-ui/icons/Visibility";
@@ -51,6 +57,67 @@ import api from "../../services/api";
 import { TicketsContext } from "../../context/Tickets/TicketsContext";
 
 const useStyles = makeStyles((theme) => ({
+  toolbar: {
+    display: "flex",
+    alignItems: "center",
+    flex: "none",
+    gap: 4,
+    height: 48,
+    padding: "0 8px",
+  },
+  toolButton: {
+    width: 32,
+    height: 32,
+    padding: 0,
+    borderRadius: 8,
+    color: theme.mode === "light" ? "#475467" : "#cbd5e1",
+  },
+  toolActive: {
+    color: theme.mode === "light" ? theme.palette.primary.main : "#fff",
+    backgroundColor: theme.mode === "light" ? `${theme.palette.primary.main}14` : "rgba(255,255,255,0.12)",
+  },
+  segmented: {
+    display: "flex",
+    padding: 2,
+    borderRadius: 9,
+    backgroundColor: theme.mode === "light" ? "#f1f3f7" : "rgba(255,255,255,0.08)",
+  },
+  segment: {
+    width: 30,
+    height: 28,
+    padding: 0,
+    borderRadius: 7,
+    color: theme.mode === "light" ? "#667085" : "#9aa4b2",
+  },
+  segmentOn: {
+    color: theme.mode === "light" ? theme.palette.primary.main : "#fff",
+    backgroundColor: theme.mode === "light" ? "#fff !important" : "rgba(255,255,255,0.14)",
+    boxShadow: "0 1px 3px rgba(16,24,40,0.16)",
+  },
+  searchBox: {
+    flex: 1,
+    display: "flex",
+    alignItems: "center",
+    height: 34,
+    padding: "0 4px 0 10px",
+    gap: 6,
+    borderRadius: 9,
+    border: `1px solid ${theme.palette.primary.main}`,
+    fontSize: 13,
+  },
+  count: {
+    marginLeft: 6,
+    minWidth: 18,
+    padding: "0 5px",
+    borderRadius: 9,
+    fontSize: 11,
+    lineHeight: "18px",
+    backgroundColor: theme.mode === "light" ? "#f1f3f7" : "rgba(255,255,255,0.12)",
+  },
+  countOn: {
+    color: "#fff",
+    backgroundColor: theme.palette.primary.main,
+  },
   ticketsWrapper: {
     position: "relative",
     display: "flex",
@@ -117,40 +184,21 @@ const useStyles = makeStyles((theme) => ({
   },
 
   tabPanelItem: {
-    minWidth: "33%",
-    fontSize: 11,
-    marginLeft: 0,
-    transition: "all 0.3s ease",
-    fontWeight: 500,
-    borderRadius: "8px",
-    margin: "0 4px",
-    opacity: 0.7,
+    minWidth: 0,
+    minHeight: 40,
+    padding: "0 8px",
+    textTransform: "none",
+    fontSize: 13,
+    fontWeight: 600,
+    color: theme.mode === "light" ? "#667085" : "#9aa4b2",
     "&.Mui-selected": {
-      opacity: 1,
-      backgroundColor: theme.mode === "light" ? "rgba(0, 0, 0, 0.05)" : "rgba(255, 255, 255, 0.1)",
-      boxShadow: "0 2px 4px rgba(0, 0, 0, 0.05)",
-    },
-    "&:hover": {
-      opacity: 1,
-      backgroundColor: theme.mode === "light" ? "rgba(0, 0, 0, 0.03)" : "rgba(255, 255, 255, 0.05)",
-    },
-    [theme.breakpoints.down('sm')]: {
-      minWidth: "30%",
-      fontSize: 9,
-      padding: theme.spacing(0.5),
-    },
-    [theme.breakpoints.down('xs')]: {
-      minWidth: "28%",
-      fontSize: 8,
+      color: theme.mode === "light" ? theme.palette.primary.main : "#fff",
     },
   },
 
   tabIndicator: {
-    height: 3,
-    bottom: 0,
-    borderRadius: "3px 3px 0 0",
+    height: 2,
     backgroundColor: theme.mode === "light" ? theme.palette.primary.main : "#FFF",
-    transition: "all 0.3s ease",
   },
   tabsBadge: {
     top: "105%",
@@ -231,14 +279,8 @@ const useStyles = makeStyles((theme) => ({
   },
   
   modernTabs: {
-    minHeight: 54,
-    borderRadius: 8,
-    backgroundColor: theme.mode === "light" ? "rgba(0, 0, 0, 0.02)" : "rgba(255, 255, 255, 0.02)",
-    boxShadow: "0 1px 3px rgba(0,0,0,0.05)",
-    padding: "8px 4px 4px 4px", // Aumentamos o padding superior para dar espaço ao badge
-    margin: "8px 0",
-    transition: "all 0.3s ease",
-    position: "relative",
+    minHeight: 40,
+    borderBottom: `1px solid ${theme.mode === "light" ? "#eef0f4" : "rgba(255,255,255,0.08)"}`,
   },
 
   show: {
@@ -429,6 +471,8 @@ const TicketsManagerTabs = () => {
   const [isHoveredSort, setIsHoveredSort] = useState(false);
 
   const [isFilterActive, setIsFilterActive] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [menuAnchor, setMenuAnchor] = useState(null);
 
   useEffect(() => {
     setSelectedQueuesMessage(selectedQueueIds);
@@ -488,7 +532,7 @@ const TicketsManagerTabs = () => {
 
   useEffect(() => {
     if (tab === "search") {
-      searchInputRef.current.focus();
+      searchInputRef.current?.focus();
     }
     setForceSearch(!forceSearch);
   }, [tab]);
@@ -506,7 +550,6 @@ const TicketsManagerTabs = () => {
       setTab("open");
       return;
     } else if (tab !== "search") {
-      handleFilter();
       setTab("search");
     }
 
@@ -514,6 +557,14 @@ const TicketsManagerTabs = () => {
       setSearchParam(searchedTerm);
       setForceSearch(!forceSearch);
     }, 500);
+  };
+
+  const closeSearch = () => {
+    clearTimeout(searchTimeout);
+    setSearchOpen(false);
+    setSearchParam("");
+    setForceSearch(!forceSearch);
+    if (!filter) setTab("open");
   };
 
   const handleBack = () => {
@@ -674,47 +725,127 @@ const TicketsManagerTabs = () => {
           handleCloseOrOpenTicket(ticket);
         }}
       />
-      <div className={classes.serachInputWrapper}>
-        <SearchIcon className={classes.searchIcon} />
-        <InputBase
-          className={classes.searchInput}
-          inputRef={searchInputRef}
-          placeholder={i18n.t("tickets.search.placeholder")}
-          type="search"
-          onChange={handleSearch}
-        />
-        <Tooltip placement="top" title="Marque para pesquisar também nos conteúdos das mensagens (mais lento)">
-          <div>
-            <Switch
-              size="small"
-              checked={searchOnMessages}
-              onChange={(e) => { setSearchOnMessages(e.target.checked) }}
+      <div className={classes.toolbar}>
+        {searchOpen ? (
+          <div className={classes.searchBox}>
+            <SearchIcon fontSize="small" color="primary" />
+            <InputBase
+              autoFocus
+              fullWidth
+              style={{ fontSize: 13 }}
+              inputRef={searchInputRef}
+              placeholder={i18n.t("tickets.search.placeholder")}
+              onChange={handleSearch}
+              onKeyDown={(e) => e.key === "Escape" && closeSearch()}
             />
+            <Tooltip title="Pesquisar também no conteúdo das mensagens (mais lento)">
+              <Switch
+                size="small"
+                color="primary"
+                checked={searchOnMessages}
+                onChange={(e) => setSearchOnMessages(e.target.checked)}
+              />
+            </Tooltip>
+            <IconButton size="small" aria-label="fechar busca" onClick={closeSearch}>
+              <CloseIcon fontSize="small" />
+            </IconButton>
           </div>
+        ) : (
+          <>
+            <div style={{ width: 130, flex: "none" }}>
+              <TicketsQueueSelect
+                selectedQueueIds={selectedQueueIds}
+                userQueues={user?.queues}
+                onChange={(values) => setSelectedQueueIds(values)}
+              />
+            </div>
+            <Tooltip title={i18n.t("tickets.search.placeholder")}>
+              <IconButton className={classes.toolButton} aria-label="pesquisar" onClick={() => setSearchOpen(true)}>
+                <SearchIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          </>
+        )}
+        <Tooltip title="Filtros">
+          <IconButton
+            className={`${classes.toolButton} ${isFilterActive ? classes.toolActive : ""}`}
+            aria-label="filtros"
+            onClick={() => {
+              setIsFilterActive((prevState) => !prevState);
+              handleFilter();
+              setSearchOpen(false);
+            }}
+          >
+            <FilterListIcon fontSize="small" />
+          </IconButton>
         </Tooltip>
-        <IconButton
-          style={{
-            backgroundColor: "transparent",
-            boxShadow: "none",
-            border: "none",
-            borderRadius: "50%",
-            justifyContent: "flex-end",
-            alignItems: "center",
-          }}
-          variant="contained"
-          aria-label="filter"
-          className={classes.filterIcon}
-          onClick={() => {
-            setIsFilterActive((prevState) => !prevState);
-            handleFilter();
-          }}
-        >
-          {isFilterActive ? (
-            <FilterAlt className={classes.icon} />
-          ) : (
-            <FilterAltOff className={classes.icon} />
-          )}
+        {!searchOpen && <span style={{ flex: 1 }} />}
+        {!searchOpen && (
+          <div className={classes.segmented}>
+            <Tooltip title={i18n.t("tickets.inbox.open")}>
+              <IconButton className={`${classes.segment} ${tab === "open" ? classes.segmentOn : ""}`} onClick={() => handleChangeTab(null, "open")}>
+                <MoveToInboxIcon style={{ fontSize: 17 }} />
+              </IconButton>
+            </Tooltip>
+            <Tooltip title={i18n.t("tickets.inbox.resolverd")}>
+              <IconButton className={`${classes.segment} ${tab === "closed" ? classes.segmentOn : ""}`} onClick={() => handleChangeTab(null, "closed")}>
+                <CheckBoxIcon style={{ fontSize: 17 }} />
+              </IconButton>
+            </Tooltip>
+          </div>
+        )}
+        {!searchOpen && (
+        <Tooltip title={i18n.t("tickets.inbox.newTicket")}>
+          <IconButton
+            className={classes.toolButton}
+            style={{ background: theme.palette.primary.main, color: "#fff" }}
+            aria-label="novo atendimento"
+            onClick={() => setNewTicketModalOpen(true)}
+          >
+            <AddIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+        )}
+        {!searchOpen && (
+        <IconButton className={classes.toolButton} aria-label="mais opções" onClick={(e) => setMenuAnchor(e.currentTarget)}>
+          <MoreVertIcon fontSize="small" />
         </IconButton>
+        )}
+        <Menu
+          anchorEl={menuAnchor}
+          open={Boolean(menuAnchor)}
+          onClose={() => setMenuAnchor(null)}
+          getContentAnchorEl={null}
+          anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+          transformOrigin={{ vertical: "top", horizontal: "right" }}
+        >
+          <Can
+            role={user.allUserChat === 'enabled' && user.profile === 'user' ? 'admin' : user.profile}
+            perform="tickets-manager:showall"
+            yes={() => (
+              <MenuItem dense onClick={() => { setShowAllTickets((v) => !v); setMenuAnchor(null); }}>
+                <ListItemIcon>
+                  {showAllTickets ? <VisibilityIcon fontSize="small" color="primary" /> : <VisibilityOffIcon fontSize="small" />}
+                </ListItemIcon>
+                {showAllTickets ? "Mostrando todos" : "Mostrar todos os atendimentos"}
+              </MenuItem>
+            )}
+          />
+          <MenuItem dense onClick={() => { setSortTickets((v) => !v); setMenuAnchor(null); }}>
+            <ListItemIcon>
+              {sortTickets ? <TextRotationDown fontSize="small" color="primary" /> : <TextRotateUp fontSize="small" />}
+            </ListItemIcon>
+            {sortTickets ? "Mais antigos primeiro" : "Mais recentes primeiro"}
+          </MenuItem>
+          {user.profile === "admin" && (
+            <MenuItem dense onClick={() => { handleSnackbarOpen(); setMenuAnchor(null); }}>
+              <ListItemIcon>
+                <PlaylistAddCheckOutlined fontSize="small" />
+              </ListItemIcon>
+              {i18n.t("tickets.inbox.closedAll")}
+            </MenuItem>
+          )}
+        </Menu>
       </div>
 
       {filter === true && (
@@ -730,42 +861,6 @@ const TicketsManagerTabs = () => {
         </>
       )}
 
-      <Paper square elevation={0} className={classes.ticketOptionsBox}>
-        <Grid container alignItems="center">
-          <Grid item>
-            <Can
-              role={user.allUserChat === 'enabled' && user.profile === 'user' ? 'admin' : user.profile}
-              perform="tickets-manager:showall"
-              yes={() => (
-<Badge
-  color="primary"
-  invisible={
-    !isHoveredAll ||
-    isHoveredNew ||
-    isHoveredResolve ||
-    isHoveredOpen ||
-    isHoveredClosed
-  }
-  badgeContent={"Todos"}
-  classes={{ badge: classes.tabsBadge }}
->
-  <ToggleButton
-    onMouseEnter={() => setIsHoveredAll(true)}
-    onMouseLeave={() => setIsHoveredAll(false)}
-    className={`${classes.standardButton} ${showAllTickets ? classes.activeButton : ''}`}
-    value="uncheck"
-    selected={showAllTickets}
-    onChange={() => setShowAllTickets((prevState) => !prevState)}
-  >
-    {showAllTickets ? (
-      <VisibilityIcon className={`${classes.standardIcon} ${classes.activeIcon}`} />
-    ) : (
-      <VisibilityOffIcon className={classes.standardIcon} />
-    )}
-  </ToggleButton>
-</Badge>
-              )}
-            />
             <Snackbar
               open={snackbarOpen}
               onClose={handleSnackbarClose}
@@ -792,169 +887,6 @@ const TicketsManagerTabs = () => {
                 </>
               }
             />
-<Badge
-  color="primary"
-  invisible={
-    isHoveredAll ||
-    !isHoveredNew ||
-    isHoveredResolve ||
-    isHoveredOpen ||
-    isHoveredClosed
-  }
-  badgeContent={i18n.t("tickets.inbox.newTicket")}
-  classes={{ badge: classes.tabsBadge }}
->
-  <IconButton
-    onMouseEnter={() => setIsHoveredNew(true)}
-    onMouseLeave={() => setIsHoveredNew(false)}
-    className={classes.standardButton}
-    onClick={() => {
-      setNewTicketModalOpen(true);
-    }}
-  >
-    <AddIcon className={classes.standardIcon} />
-  </IconButton>
-</Badge>
-{user.profile === "admin" && (
-  <Badge
-    color="primary"
-    invisible={
-      isHoveredAll ||
-      isHoveredNew ||
-      !isHoveredResolve ||
-      isHoveredOpen ||
-      isHoveredClosed
-    }
-    badgeContent={i18n.t("tickets.inbox.closedAll")}
-    classes={{ badge: classes.tabsBadge }}
-  >
-    <IconButton
-      onMouseEnter={() => setIsHoveredResolve(true)}
-      onMouseLeave={() => setIsHoveredResolve(false)}
-      className={classes.standardButton}
-      onClick={handleSnackbarOpen}
-    >
-      <PlaylistAddCheckOutlined className={classes.standardIcon} />
-    </IconButton>
-  </Badge>
-)}
-{/* Botão "Abertos" */}
-<Badge
-  invisible={
-    !(
-      tab === "open" &&
-      !isHoveredAll &&
-      !isHoveredNew &&
-      !isHoveredResolve &&
-      !isHoveredClosed &&
-      !isHoveredSort
-    ) && !isHoveredOpen
-  }
-  badgeContent={i18n.t("tickets.inbox.open")}
-  classes={{ badge: classes.tabsBadge }}
->
-  <IconButton
-    onMouseEnter={() => {
-      setIsHoveredOpen(true);
-      setHoveredButton("open");
-    }}
-    onMouseLeave={() => {
-      setIsHoveredOpen(false);
-      setHoveredButton(null);
-    }}
-    className={`${classes.standardButton} ${
-      (tab === "open" || isHoveredOpen) ? classes.activeButton : ''
-    }`}
-    onClick={() => handleChangeTab(null, "open")}
-  >
-    <MoveToInboxIcon
-      className={`${classes.standardIcon} ${
-        (tab === "open" || isHoveredOpen) ? classes.activeIcon : ''
-      }`}
-    />
-  </IconButton>
-</Badge>
-
-{/* Botão "Resolvidos" */}
-<Badge
-  color="primary"
-  invisible={
-    !(
-      tab === "closed" &&
-      !isHoveredAll &&
-      !isHoveredNew &&
-      !isHoveredResolve &&
-      !isHoveredOpen &&
-      !isHoveredSort
-    ) && !isHoveredClosed
-  }
-  badgeContent={i18n.t("tickets.inbox.resolverd")}
-  classes={{ badge: classes.tabsBadge }}
->
-  <IconButton
-    onMouseEnter={() => {
-      setIsHoveredClosed(true);
-      setHoveredButton("closed");
-    }}
-    onMouseLeave={() => {
-      setIsHoveredClosed(false);
-      setHoveredButton(null);
-    }}
-    className={`${classes.standardButton} ${
-      (tab === "closed" || isHoveredClosed) ? classes.activeButton : ''
-    }`}
-    onClick={() => handleChangeTab(null, "closed")}
-  >
-    <CheckBoxIcon
-      className={`${classes.standardIcon} ${
-        (tab === "closed" || isHoveredClosed) ? classes.activeIcon : ''
-      }`}
-    />
-  </IconButton>
-</Badge>
-
-{tab !== "closed" && tab !== "search" && (
-  <Badge
-    color="primary"
-    invisible={
-      !isHoveredSort ||
-      isHoveredAll ||
-      isHoveredNew ||
-      isHoveredResolve ||
-      isHoveredOpen ||
-      isHoveredClosed
-    }
-    badgeContent={!sortTickets ? "Crescente" : "Decrescente"}
-    classes={{ badge: classes.tabsBadge }}
-  >
-    <ToggleButton
-      onMouseEnter={() => setIsHoveredSort(true)}
-      onMouseLeave={() => setIsHoveredSort(false)}
-      className={`${classes.standardButton} ${sortTickets ? classes.activeButton : ''}`}
-      value="uncheck"
-      selected={sortTickets}
-      onChange={() => setSortTickets((prevState) => !prevState)}
-    >
-      {!sortTickets ? (
-        <TextRotateUp className={`${classes.standardIcon} ${sortTickets ? classes.activeIcon : ''}`} />
-      ) : (
-        <TextRotationDown className={`${classes.standardIcon} ${classes.activeIcon}`} />
-      )}
-    </ToggleButton>
-  </Badge>
-)}
-
-{/* Movido o seletor de filas para a mesma linha dos botões */}
-<span className="MuiBadge-root">
-  <TicketsQueueSelect
-    selectedQueueIds={selectedQueueIds}
-    userQueues={user?.queues}
-    onChange={(values) => setSelectedQueueIds(values)}
-  />
-</span>
-          </Grid>
-        </Grid>
-      </Paper>
 
       <TabPanel value={tab} name="open" className={classes.ticketsWrapper}>
         <Tabs
@@ -967,126 +899,46 @@ const TicketsManagerTabs = () => {
           TabIndicatorProps={{ className: classes.tabIndicator }}
           className={classes.modernTabs}
         >
-          {/* ATENDENDO */}
           <Tab
             label={
-              <Grid container alignItems="center" justifyContent="center" style={{ position: "relative", paddingTop: 10 }}>
-                <Grid item>
-                  <Badge
-                    overlap="circular"
-                    max={999}
-                    classes={{ badge: classes.customBadge }}
-                    badgeContent={openCount}
-                    color="primary"
-                  >
-                    <MessageSharpIcon
-                      style={{
-                        fontSize: 20,
-                        color: tabOpen === "open" ? theme.palette.primary.main : "inherit",
-                      }}
-                    />
-                  </Badge>
-                </Grid>
-                <Grid item>
-                  <Typography
-                    style={{
-                      marginLeft: 8,
-                      fontSize: 11,
-                      fontWeight: tabOpen === "open" ? 700 : 500,
-                      color: tabOpen === "open" ? theme.palette.primary.main : "inherit",
-                      transition: "all 0.2s ease",
-                    }}
-                  >
-                    {i18n.t("ticketsList.assignedHeader")}
-                  </Typography>
-                </Grid>
-              </Grid>
+              <span>
+                {i18n.t("ticketsList.assignedHeader")}
+                {openCount > 0 && (
+                  <span className={`${classes.count} ${tabOpen === "open" ? classes.countOn : ""}`}>{openCount}</span>
+                )}
+              </span>
             }
             value={"open"}
             name="open"
             classes={{ root: classes.tabPanelItem }}
           />
-
-          {/* AGUARDANDO */}
           <Tab
             label={
-              <Grid container alignItems="center" justifyContent="center" style={{ position: "relative", paddingTop: 10 }}>
-                <Grid item>
-                  <Badge
-                    overlap="circular"
-                    max={999}
-                    classes={{ badge: classes.customBadge }}
-                    badgeContent={pendingCount}
-                    color="primary"
-                  >
-                    <ClockIcon
-                      style={{
-                        fontSize: 20,
-                        color: tabOpen === "pending" ? theme.palette.primary.main : "inherit",
-                      }}
-                    />
-                  </Badge>
-                </Grid>
-                <Grid item>
-                  <Typography
-                    style={{
-                      marginLeft: 8,
-                      fontSize: 11,
-                      fontWeight: tabOpen === "pending" ? 700 : 500,
-                      color: tabOpen === "pending" ? theme.palette.primary.main : "inherit",
-                      transition: "all 0.2s ease",
-                    }}
-                  >
-                    {i18n.t("ticketsList.pendingHeader")}
-                  </Typography>
-                </Grid>
-              </Grid>
+              <span>
+                {i18n.t("ticketsList.pendingHeader")}
+                {pendingCount > 0 && (
+                  <span className={`${classes.count} ${tabOpen === "pending" ? classes.countOn : ""}`}>{pendingCount}</span>
+                )}
+              </span>
             }
             value={"pending"}
             name="pending"
             classes={{ root: classes.tabPanelItem }}
           />
-
-          {/* GRUPOS */}
           {user.allowGroup && (
-            <Tab
-              label={
-                <Grid container alignItems="center" justifyContent="center" style={{ position: "relative", paddingTop: 10 }}>
-                  <Grid item>
-                    <Badge
-                      overlap="circular"
-                      max={999}
-                      classes={{ badge: classes.customBadge }}
-                      badgeContent={groupingCount}
-                      color="primary"
-                    >
-                      <Group
-                        style={{
-                          fontSize: 20,
-                          color: tabOpen === "group" ? theme.palette.primary.main : "inherit",
-                        }}
-                      />
-                    </Badge>
-                  </Grid>
-                  <Grid item>
-                    <Typography
-                      style={{
-                        marginLeft: 8,
-                        fontSize: 11,
-                        fontWeight: tabOpen === "group" ? 700 : 500,
-                        color: tabOpen === "group" ? theme.palette.primary.main : "inherit",
-                        transition: "all 0.2s ease",
-                      }}
-                    >
-                      {i18n.t("ticketsList.groupingHeader")}
-                    </Typography>
-                  </Grid>
-                </Grid>
-              }
-              value={"group"}
-              name="group"
-              classes={{ root: classes.tabPanelItem }}
-            />
+          <Tab
+            label={
+              <span>
+                {i18n.t("ticketsList.groupingHeader")}
+                {groupingCount > 0 && (
+                  <span className={`${classes.count} ${tabOpen === "group" ? classes.countOn : ""}`}>{groupingCount}</span>
+                )}
+              </span>
+            }
+            value={"group"}
+            name="group"
+            classes={{ root: classes.tabPanelItem }}
+          />
           )}
         </Tabs>
 

@@ -13,7 +13,10 @@ const useStyles = makeStyles(theme => ({
 		background: theme.palette.total,
 		flex: "none",
 		borderBottom: "1px solid rgba(0, 0, 0, 0.12)",
-		height: "65px",
+		height: "auto",
+		minHeight: "56px",
+		alignItems: "center",
+		boxShadow: "none",
 		[theme.breakpoints.down("sm")]: {
 			flexWrap: "wrap",
 			height: 'max-content'
@@ -51,8 +54,8 @@ const TicketHeader = ({ loading, children }) => {
 					square
 					className={classes.ticketHeader}
 				>
-					<Button color="primary" onClick={handleBack}>
-						<ArrowBackIos />
+					<Button color="primary" onClick={handleBack} style={{ minWidth: 40, padding: 6 }} aria-label="voltar">
+						<ArrowBackIos style={{ fontSize: 16 }} />
 					</Button>
 					{children}
 				</Card>

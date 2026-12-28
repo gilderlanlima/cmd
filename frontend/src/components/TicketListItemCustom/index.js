@@ -55,9 +55,18 @@ const useStyles = makeStyles((theme) => ({
   ticket: {
     position: "relative",
     overflow: "hidden",
-    paddingLeft: theme.spacing(3.5),
-    paddingTop: 7,
-    paddingBottom: 7,
+    minHeight: 72,
+    padding: "8px 12px 8px 28px",
+    borderBottom: `1px solid ${theme.mode === "light" ? "#eef0f4" : "rgba(255,255,255,0.08)"}`,
+    transition: "background-color .15s",
+    "&.Mui-selected, &.Mui-selected:hover": {
+      backgroundColor: theme.mode === "light" ? `${theme.palette.primary.main}12` : "rgba(255,255,255,0.08)",
+    },
+    // Transferir e fechar aparecem ao passar o mouse (no toque ficam sempre visiveis)
+    "@media (hover: hover)": {
+      "& ~ $rowActions": { opacity: 0, pointerEvents: "none" },
+      "&:hover ~ $rowActions": { opacity: 1, pointerEvents: "auto" },
+    },
   },
 
   pendingTicket: {
@@ -73,6 +82,31 @@ const useStyles = makeStyles((theme) => ({
     fontSize: "0.5em",
     whiteSpace: "nowrap",
   },
+  contactName: {
+    display: "flex",
+    alignItems: "center",
+    fontSize: 14,
+    fontWeight: 600,
+    lineHeight: "20px",
+    paddingRight: 64,
+  },
+  timeSlot: {
+    top: 9,
+    right: 12,
+    transform: "none",
+    textAlign: "right",
+  },
+  rowActions: {
+    top: "auto",
+    bottom: 4,
+    right: 6,
+    transform: "none",
+    transition: "opacity .15s",
+    borderRadius: 8,
+    background: theme.mode === "light" ? "#fff" : theme.palette.background.paper,
+    boxShadow: "0 1px 6px rgba(16,24,40,0.14)",
+    "&:hover": { opacity: "1 !important", pointerEvents: "auto !important" },
+  },
   noTicketsDiv: {
     display: "flex",
     height: "100px",
@@ -82,14 +116,9 @@ const useStyles = makeStyles((theme) => ({
     justifyContent: "center",
   },
   newMessagesCount: {
-    justifySelf: "flex-end",
-    textAlign: "right",
-    position: "relative",
-    top: 0,
-    color: "green",
-    fontWeight: "bold",
-    marginRight: "10px",
-    borderRadius: 0,
+    position: "absolute",
+    right: 22,
+    top: 36,
   },
   noTicketsText: {
     textAlign: "center",
@@ -100,35 +129,34 @@ const useStyles = makeStyles((theme) => ({
   connectionTag: {
     display: "inline-flex",
     alignItems: "center",
-    background: "green",
-    color: "#FFF",
     marginRight: 4,
-    padding: "1px 8px",
-    fontWeight: "bold",
-    borderRadius: 999,
-    fontSize: "0.66em",
-    minHeight: 19,
+    padding: "0 7px",
+    fontWeight: 700,
+    borderRadius: 5,
+    fontSize: 10,
+    letterSpacing: "0.02em",
+    height: 17,
     boxSizing: "border-box",
   },
   userBadge: {
     display: "inline-flex",
     alignItems: "center",
-    gap: theme.spacing(0.6),
-    backgroundColor: "#111827",
-    color: "#FFF",
-    padding: "1px 8px 1px 3px",
-    fontWeight: "bold",
-    borderRadius: 999,
-    fontSize: "0.66em",
+    gap: 4,
+    marginRight: 4,
+    backgroundColor: theme.mode === "light" ? "#f1f3f7" : "rgba(255,255,255,0.1)",
+    color: theme.mode === "light" ? "#475467" : "#e2e8f0",
+    padding: "0 7px 0 2px",
+    fontWeight: 600,
+    borderRadius: 5,
+    fontSize: 10,
     whiteSpace: "nowrap",
-    minHeight: 19,
+    height: 17,
     boxSizing: "border-box",
   },
   userBadgeAvatar: {
-    width: 15,
-    height: 15,
-    fontSize: "0.62rem",
-    boxShadow: "0 0 0 1px rgba(255,255,255,0.35)",
+    width: 13,
+    height: 13,
+    fontSize: 8,
   },
   noTicketsTitle: {
     textAlign: "center",
@@ -140,30 +168,26 @@ const useStyles = makeStyles((theme) => ({
   contactNameWrapper: {
     display: "flex",
     justifyContent: "space-between",
-    marginLeft: "5px",
-    fontWeight: "bold",
-    color: theme.mode === "light" ? "black" : "white",
+    alignItems: "center",
+    minWidth: 0,
+    color: theme.mode === "light" ? "#111b2e" : "#f1f5f9",
   },
 
   lastMessageTime: {
-    justifySelf: "flex-end",
-    textAlign: "right",
-    position: "relative",
-    top: -18,
-    marginRight: "1px",
-    color: theme.mode === "light" ? "black" : grey[400],
-    fontSize: "0.82rem",
+    display: "block",
+    fontSize: 11,
+    lineHeight: "16px",
+    fontVariantNumeric: "tabular-nums",
+    color: theme.mode === "light" ? "#667085" : "#9aa4b2",
   },
 
   lastMessageTimeUnread: {
-    justifySelf: "flex-end",
-    textAlign: "right",
-    position: "relative",
-    top: -18,
-    color: "green",
-    fontWeight: "bold",
-    marginRight: "1px",
-    fontSize: "0.82rem",
+    display: "block",
+    fontSize: 11,
+    lineHeight: "16px",
+    fontVariantNumeric: "tabular-nums",
+    color: "#12a150",
+    fontWeight: 700,
   },
 
   closedBadge: {
@@ -174,20 +198,18 @@ const useStyles = makeStyles((theme) => ({
   },
 
   contactLastMessage: {
-    paddingRight: "0%",
-    marginLeft: "5px",
-    color: theme.mode === "light" ? "black" : grey[400],
-    fontSize: "0.9rem",
-    lineHeight: 1.45,
+    fontSize: 13,
+    lineHeight: "19px",
+    color: theme.mode === "light" ? "#667085" : "#9aa4b2",
+    paddingRight: 56,
   },
 
   contactLastMessageUnread: {
-    paddingRight: 20,
-    fontWeight: "bold",
-    color: theme.mode === "light" ? "black" : grey[400],
-    // width: "50%",
-    fontSize: "0.9rem",
-    lineHeight: 1.45,
+    fontSize: 13,
+    lineHeight: "19px",
+    fontWeight: 600,
+    color: theme.mode === "light" ? "#111b2e" : "#f1f5f9",
+    paddingRight: 56,
   },
 
   badgeStyle: {
@@ -201,13 +223,12 @@ const useStyles = makeStyles((theme) => ({
   },
 
   ticketConnectionColor: {
-    flex: "none",
-    height: "100%",
     position: "absolute",
-    top: 0,
-    left: 0,
-    width: 21,
-    borderRadius: "0 8px 8px 0",
+    top: 6,
+    bottom: 6,
+    left: 4,
+    width: 16,
+    borderRadius: 5,
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
@@ -217,12 +238,12 @@ const useStyles = makeStyles((theme) => ({
     writingMode: "vertical-rl",
     transform: "rotate(180deg)",
     color: "#fff",
-    fontSize: "0.56rem",
+    fontSize: 8,
     fontWeight: 800,
-    letterSpacing: 0,
+    letterSpacing: "0.03em",
     textTransform: "uppercase",
     lineHeight: 1,
-    maxHeight: "92%",
+    maxHeight: "96%",
     whiteSpace: "nowrap",
   },
 
@@ -702,11 +723,11 @@ const TicketListItemCustom = ({ setTabOpen, ticket, sideBar }) => {
             {sideBarLabel}
           </span>
         </span>
-        <ListItemAvatar style={{ marginLeft: 6, marginRight: 6, minWidth: 48 }}>
+        <ListItemAvatar style={{ marginLeft: 0, marginRight: 8, minWidth: 42 }}>
           <Avatar
             style={{
-              width: "46px",
-              height: "46px",
+              width: "42px",
+              height: "42px",
               borderRadius: "50%",
             }}
             src={`${ticket?.contact?.urlPicture}`}
@@ -723,27 +744,27 @@ const TicketListItemCustom = ({ setTabOpen, ticket, sideBar }) => {
                 noWrap
                 component="span"
                 variant="body2"
+                className={classes.contactName}
               >
                 {ticket.isGroup && ticket.channel === "whatsapp" && (
                   <GroupIcon
                     fontSize="small"
                     style={{
                       color: grey[700],
-                      marginBottom: "-1px",
-                      marginLeft: "5px",
+                      marginBottom: "-3px",
+                      marginRight: 4,
+                      fontSize: 16,
                     }}
                   />
-                )}{" "}
-                &nbsp;
+                )}
                 {ticket.channel && (
                   <ConnectionIcon
-                    width="19"
-                    height="19"
+                    width="13"
+                    height="13"
                     className={classes.connectionIcon}
                     connectionType={ticket.channel}
                   />
-                )}{" "}
-                &nbsp;
+                )}
                 {truncate(ticket.contact?.name, 60)}
               </Typography>
             </span>
@@ -762,7 +783,7 @@ const TicketListItemCustom = ({ setTabOpen, ticket, sideBar }) => {
               >
                 {renderLastMessage()}
                 <span className={classes.secondaryContentSecond}>
-                  {ticket?.user && (
+                  {ticket?.user && sideBar !== "user" && (
                     <span className={classes.userBadge}>
                       <Avatar
                         src={assigneeAvatar}
@@ -773,20 +794,21 @@ const TicketListItemCustom = ({ setTabOpen, ticket, sideBar }) => {
                       {ticket.user?.name.toUpperCase()}
                     </span>
                   )}
-                  {
-                    <Badge
-                      style={{
-                        backgroundColor: ticket.queue?.color || "#7c7c7c",
-                      }}
+                  {sideBar !== "queue" && (
+                    <span
                       className={classes.connectionTag}
+                      style={{
+                        color: ticket.queue?.color || "#7c7c7c",
+                        backgroundColor: `${ticket.queue?.color || "#7c7c7c"}1f`,
+                      }}
                     >
                       {ticket.queueId
                         ? ticket.queue?.name.toUpperCase()
                         : ticket.status === "lgpd"
                         ? "LGPD"
                         : `${i18n.t("momentsUser.noqueue")}`}
-                    </Badge>
-                  }
+                    </span>
+                  )}
                 </span>
               </Typography>
 
@@ -800,7 +822,7 @@ const TicketListItemCustom = ({ setTabOpen, ticket, sideBar }) => {
             </span>
           }
         />
-        <ListItemSecondaryAction>
+        <ListItemSecondaryAction className={classes.timeSlot}>
           {ticket.lastMessage && (
             <>
               <Typography
@@ -818,12 +840,13 @@ const TicketListItemCustom = ({ setTabOpen, ticket, sideBar }) => {
                   <>{format(parseISO(ticket.lastMessageAt || ticket.updatedAt), "dd/MM/yyyy")}</>
                 )}
               </Typography>
-
-              <br />
             </>
           )}
         </ListItemSecondaryAction>
-        <ListItemSecondaryAction>
+        <ListItemSecondaryAction
+          className={ticket.status === "open" || ticket.status === "group" ? classes.rowActions : classes.timeSlot}
+          style={ticket.status === "open" || ticket.status === "group" ? undefined : { top: "auto", bottom: 4 }}
+        >
           {/* Para tickets com status chatbot, mostrar apenas o ícone de spy */}
           {ticket.status === "chatbot" && (
             <span className={classes.secondaryContentSecond}>
@@ -837,7 +860,7 @@ const TicketListItemCustom = ({ setTabOpen, ticket, sideBar }) => {
                   borderRadius: "50%",
                   right: "1px",
                   fontSize: "0.6rem",
-                  bottom: "-25px",
+                  bottom: 0,
                   minWidth: "2em",
                   width: "auto",
                 }}
@@ -873,7 +896,7 @@ const TicketListItemCustom = ({ setTabOpen, ticket, sideBar }) => {
                         borderRadius: "50%",
                         right: "51px",
                         fontSize: "0.6rem",
-                        bottom: "-25px",
+                        bottom: 0,
                         minWidth: "2em",
                         width: "auto",
                       }}
@@ -901,7 +924,7 @@ const TicketListItemCustom = ({ setTabOpen, ticket, sideBar }) => {
                       borderRadius: "50%",
                       right: "51px",
                       fontSize: "0.6rem",
-                      bottom: "-25px",
+                      bottom: 0,
                       minWidth: "2em",
                       width: "auto",
                     }}
@@ -932,7 +955,7 @@ const TicketListItemCustom = ({ setTabOpen, ticket, sideBar }) => {
                       right: "26px",
                       position: "absolute",
                       fontSize: "0.6rem",
-                      bottom: "-25px",
+                      bottom: 0,
                       minWidth: "2em",
                       width: "auto",
                     }}
@@ -957,11 +980,11 @@ const TicketListItemCustom = ({ setTabOpen, ticket, sideBar }) => {
                       border: "none",
                       color: theme.mode === "light" ? "red" : "#FFF",
                       padding: "0px",
-                      bottom: "0px",
+                      bottom: 0,
                       borderRadius: "50%",
                       right: "1px",
                       fontSize: "0.6rem",
-                      bottom: "-25px",
+                      bottom: 0,
                       minWidth: "2em",
                       width: "auto",
                     }}
@@ -988,11 +1011,11 @@ const TicketListItemCustom = ({ setTabOpen, ticket, sideBar }) => {
                         border: "none",
                         color: theme.mode === "light" ? "red" : "#FFF",
                         padding: "0px",
-                        bottom: "0px",
+                        bottom: 0,
                         borderRadius: "50%",
                         right: "1px",
                         fontSize: "0.6rem",
-                        bottom: "-25px",
+                        bottom: 0,
                         minWidth: "2em",
                         width: "auto",
                       }}
@@ -1017,11 +1040,11 @@ const TicketListItemCustom = ({ setTabOpen, ticket, sideBar }) => {
                       border: "none",
                       color: theme.mode === "light" ? "green" : "#FFF",
                       padding: "0px",
-                      bottom: "0px",
+                      bottom: 0,
                       borderRadius: "50%",
                       right: "1px",
                       fontSize: "0.6rem",
-                      bottom: "-25px",
+                      bottom: 0,
                       minWidth: "2em",
                       width: "auto",
                     }}

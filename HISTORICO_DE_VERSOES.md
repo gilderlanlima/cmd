@@ -2,6 +2,12 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.18.0
+
+- `feat: novo layout da tela de atendimentos`
+
+Barra unica com filas, lupa, filtros, abertos/resolvidos, novo atendimento e menu. Abas com contadores, itens mais limpos com acoes ao passar o mouse, grupos discretos e cabecalho do chat em uma linha.
+
 ## 3.17.6
 
 - `style: lista de atendimentos em tamanho intermediario`

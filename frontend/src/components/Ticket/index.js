@@ -258,7 +258,7 @@ const Ticket = () => {
           [classes.mainWrapperShift]: drawerOpen && !isMobile,
         })}
       >
-        {/* <div id="TicketHeader"> */}
+        {/* <div id="TicketHeader" style={{ flex: 1, minWidth: 0 }}> */}
         <TicketHeader loading={loading}>
           {ticket.contact !== undefined && (
             <div id="TicketHeader">

@@ -24,13 +24,12 @@ const useStyles = makeStyles((theme) => ({
         borderBottomRightRadius: 0,
     },
 
-    ticketsList: {
-        flex: 1,
-        maxHeight: "100%",
-        overflowY: "scroll",
-        ...theme.scrollbarStyles,
-        borderTop: "2px solid rgba(0, 0, 0, 0.12)",
-    },
+  ticketsList: {
+    flex: 1,
+    maxHeight: "100%",
+    overflowY: "scroll",
+    ...theme.scrollbarStyles,
+  },
 
     ticketsListHeader: {
         color: "rgb(67, 83, 105)",
@@ -71,20 +70,18 @@ const useStyles = makeStyles((theme) => ({
         alignItems: "center",
         justifyContent: "center",
     },
-    tagGroupSection: {
-        paddingTop: theme.spacing(0.25),
-    },
-    tagGroupHeader: {
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        gap: theme.spacing(1),
-        padding: theme.spacing(0.25, 1),
-        position: "sticky",
-        top: 0,
-        zIndex: 2,
-        background: theme.mode === "light" ? "#fff" : theme.palette.background.paper,
-    },
+  tagGroupSection: {
+    paddingTop: 0,
+  },
+  tagGroupHeader: {
+    display: "flex",
+    alignItems: "center",
+    padding: "6px 12px 4px",
+    position: "sticky",
+    top: 0,
+    zIndex: 2,
+    background: theme.mode === "light" ? "#fff" : theme.palette.background.paper,
+  },
     tagGroupTitle: {
         display: "flex",
         alignItems: "center",
@@ -92,36 +89,30 @@ const useStyles = makeStyles((theme) => ({
         minWidth: 0,
         flex: 1,
     },
-    tagGroupBar: {
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        gap: theme.spacing(1),
-        width: "100%",
-        minHeight: 28,
-        padding: theme.spacing(0.5, 1.25),
-        borderRadius: 8,
-        fontWeight: 700,
-        color: "#fff",
-        boxShadow: "none",
-    },
-    tagGroupLabel: {
-        fontWeight: 800,
-        fontSize: "0.85rem",
-        overflow: "hidden",
-        textOverflow: "ellipsis",
-        whiteSpace: "nowrap",
-    },
-    tagGroupCount: {
-        fontSize: "0.72rem",
-        color: "rgba(255,255,255,0.92)",
-        fontWeight: 700,
-        whiteSpace: "nowrap",
-    },
-    groupDivider: {
-        margin: theme.spacing(0, 1.5, 0),
-        borderBottom: "1px solid rgba(0, 0, 0, 0.08)",
-    }
+  tagGroupBar: {
+    display: "flex",
+    alignItems: "center",
+    gap: 6,
+    width: "100%",
+    color: theme.mode === "light" ? "#667085" : "#9aa4b2",
+  },
+  tagGroupLabel: {
+    fontWeight: 700,
+    fontSize: 11,
+    letterSpacing: "0.06em",
+    textTransform: "uppercase",
+    whiteSpace: "nowrap",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+  },
+  tagGroupCount: {
+    fontSize: 11,
+    fontWeight: 600,
+    opacity: 0.8,
+  },
+  groupDivider: {
+    display: "none",
+  },
 }));
 
 const ticketSortAsc = (a, b) => {
@@ -583,17 +574,13 @@ const TicketsListCustom = (props) => {
                                 <div key={group.key} className={classes.tagGroupSection}>
                                     <div className={classes.tagGroupHeader}>
                                         <div className={classes.tagGroupTitle}>
-                                            <div
-                                                className={classes.tagGroupBar}
-                                                style={{
-                                                    backgroundColor: group.tag?.color || "#94A3B8"
-                                                }}
-                                            >
+                                            <div className={classes.tagGroupBar}>
+                                                <span style={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: group.tag?.color || "#94A3B8" }} />
                                                 <Typography className={classes.tagGroupLabel}>
                                                     {group.tag?.name || "Sem tag"}
                                                 </Typography>
                                                 <Typography className={classes.tagGroupCount}>
-                                                    {group.tickets.length} ticket{group.tickets.length > 1 ? "s" : ""}
+                                                    {group.tickets.length}
                                                 </Typography>
                                             </div>
                                         </div>

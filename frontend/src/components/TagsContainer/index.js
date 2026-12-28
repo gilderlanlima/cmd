@@ -154,7 +154,7 @@ export function TagsContainer({ contact }) {
                     ))
                 }
                 renderInput={(params) => (
-                    <TextField {...params} variant="outlined" placeholder="Tags" />
+                    <TextField {...params} variant="standard" placeholder="+ Tags" InputProps={{ ...params.InputProps, disableUnderline: true, style: { fontSize: 12.5, padding: "2px 12px" } }} />
                 )}
                 PaperComponent={({ children }) => (
                     <Paper
