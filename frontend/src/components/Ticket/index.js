@@ -188,6 +188,13 @@ const Ticket = () => {
     }
   }, [ticketId, ticket, history]);
 
+  // O campo de texto so recalcula a altura quando a janela muda de tamanho.
+  // Sem isto ele fica alto depois de abrir e fechar os detalhes do contato.
+  useEffect(() => {
+    const timer = setTimeout(() => window.dispatchEvent(new Event("resize")), 400);
+    return () => clearTimeout(timer);
+  }, [drawerOpen]);
+
   const handleDrawerOpen = useCallback(() => {
     setDrawerOpen(true);
   }, []);

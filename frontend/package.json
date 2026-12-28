@@ -1,6 +1,6 @@
 {
   "name": "frontend",
-  "version": "3.17.4",
+  "version": "3.17.5",
   "private": true,
   "dependencies": {
     "@date-io/date-fns": "^2.16.0",

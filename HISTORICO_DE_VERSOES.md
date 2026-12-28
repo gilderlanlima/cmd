@@ -2,6 +2,10 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.17.5
+
+- `fix: campo de mensagem alto depois de fechar os detalhes do contato`
+
 ## 3.17.4
 
 - `fix: envio de texto instantaneo e lista sem piscar`
