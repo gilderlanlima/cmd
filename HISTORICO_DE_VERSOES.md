@@ -2,6 +2,12 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.16.0
+
+- `feat: barra lateral do atendimento pode mostrar conexao, fila ou atendente`
+
+Em Configuracoes, cada empresa escolhe o que aparece na faixa colorida de cada atendimento: a conexao (padrao), a fila ou o atendente, com a cor correspondente. Requer migracao do banco (coluna ticketSideBar).
+
 ## 3.15.1
 
 - `fix: carteira so de fila falhava por coluna obrigatoria no banco`

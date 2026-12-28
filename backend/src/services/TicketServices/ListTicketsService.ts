@@ -123,7 +123,7 @@ const ListTicketsService = async ({
     {
       model: User,
       as: "user",
-      attributes: ["id", "name", "profileImage", "companyId"]
+      attributes: ["id", "name", "color", "profileImage", "companyId"]
     },
     {
       model: Tag,

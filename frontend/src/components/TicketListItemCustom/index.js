@@ -282,7 +282,7 @@ const truncateVerticalLabel = (value = "", max = 12) => {
   return value.length > max ? `${value.slice(0, max)}` : value;
 };
 
-const TicketListItemCustom = ({ setTabOpen, ticket }) => {
+const TicketListItemCustom = ({ setTabOpen, ticket, sideBar }) => {
   const classes = useStyles();
   const theme = useTheme();
   const history = useHistory();
@@ -577,7 +577,29 @@ const TicketListItemCustom = ({ setTabOpen, ticket }) => {
   const assigneeAvatar = ticket?.user?.profileImage
     ? `${backendUrl}/public/company${ticket.user.companyId}/user/${ticket.user.profileImage}`
     : "";
-  const connectionLabel = truncateVerticalLabel(ticket?.whatsapp?.name || ticket?.channel || "");
+  // Barra lateral: conexão (padrão), fila ou atendente, conforme Configurações
+  const channelColor =
+    ticket.channel === "facebook"
+      ? "#4267B2"
+      : ticket.channel === "instagram"
+      ? "#E1306C"
+      : "#25D366";
+  const sideBarInfo =
+    sideBar === "queue"
+      ? {
+          label: ticket?.queue?.name || i18n.t("momentsUser.noqueue"),
+          color: ticket?.queue?.color || "#7c7c7c",
+        }
+      : sideBar === "user"
+      ? {
+          label: ticket?.user?.name || i18n.t("settings.settings.options.sideBarNoUser"),
+          color: ticket?.user ? ticket.user.color || "#3f51b5" : "#7c7c7c",
+        }
+      : {
+          label: ticket?.whatsapp?.name || ticket?.channel || "",
+          color: ticket?.whatsapp?.color || channelColor,
+        };
+  const sideBarLabel = truncateVerticalLabel(sideBarInfo.label);
 
   // Função para renderizar a mensagem com base na permissão - MOVIDA PARA DEPOIS DE TODAS AS FUNÇÕES
   const renderLastMessage = () => {
@@ -665,18 +687,11 @@ const TicketListItemCustom = ({ setTabOpen, ticket }) => {
       >
         <span
           className={classes.ticketConnectionColor}
-          style={{
-            backgroundColor:
-              ticket?.whatsapp?.color ||
-              (ticket.channel === "facebook"
-                ? "#4267B2"
-                : ticket.channel === "instagram"
-                ? "#E1306C"
-                : "#25D366")
-          }}
+          style={{ backgroundColor: sideBarInfo.color }}
+          title={sideBarInfo.label}
         >
           <span className={classes.ticketConnectionLabel}>
-            {connectionLabel}
+            {sideBarLabel}
           </span>
         </span>
         <ListItemAvatar style={{ marginLeft: 8, marginRight: 6 }}>

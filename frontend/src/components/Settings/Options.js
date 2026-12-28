@@ -162,6 +162,9 @@ export default function Options(props) {
   const [loadingCloseTicketOnTransfer, setLoadingCloseTicketOnTransfer] = useState(false)
 
   // Status do ticket ao transferir com usuário
+  const [ticketSideBar, setTicketSideBar] = useState("connection")
+  const [loadingTicketSideBar, setLoadingTicketSideBar] = useState(false)
+
   const [transferredTicketStatus, setTransferredTicketStatus] = useState("open")
   const [loadingTransferredTicketStatus, setLoadingTransferredTicketStatus] = useState(false)
 
@@ -281,6 +284,7 @@ const [loadingCopyContactPrefix, setLoadingCopyContactPrefix] = useState(false);
       if (key === "DirectTicketsToWallets") setDirectTicketsToWallets(value);
       if (key === "closeTicketOnTransfer") setCloseTicketOnTransfer(value);
       if (key === "transferredTicketStatus") setTransferredTicketStatus(value);
+      if (key === "ticketSideBar") setTicketSideBar(value || "connection");
       if (key === "transferMessage") setTransferMessage(value);
       if (key === "greetingAcceptedMessage") setGreetingAcceptedMessage(value);
       if (key === "AcceptCallWhatsappMessage") setAcceptCallWhatsappMessage(value);
@@ -649,6 +653,16 @@ async function handleCopyContactPrefix(value) {
       data: value,
     });
     setLoadingCloseTicketOnTransfer(false);
+  }
+
+  async function handleTicketSideBar(value) {
+    setTicketSideBar(value);
+    setLoadingTicketSideBar(true);
+    await update({
+      column: "ticketSideBar",
+      data: value,
+    });
+    setLoadingTicketSideBar(false);
   }
 
   async function handleTransferredTicketStatus(value) {
@@ -1091,6 +1105,25 @@ async function handleCopyContactPrefix(value) {
         </Grid>
 
         <Grid xs={12} sm={6} md={4} item>
+          <FormControl className={classes.selectContainer}>
+            <InputLabel id="ticketSideBar-label">{i18n.t("settings.settings.options.ticketSideBar")}</InputLabel>
+            <Select
+              labelId="ticketSideBar-label"
+              value={ticketSideBar}
+              onChange={(e) => handleTicketSideBar(e.target.value)}
+            >
+              <MenuItem value={"connection"}>{i18n.t("settings.settings.options.sideBarConnection")}</MenuItem>
+              <MenuItem value={"queue"}>{i18n.t("settings.settings.options.sideBarQueue")}</MenuItem>
+              <MenuItem value={"user"}>{i18n.t("settings.settings.options.sideBarUser")}</MenuItem>
+            </Select>
+            <FormHelperText>
+              {loadingTicketSideBar
+                ? i18n.t("settings.settings.options.updating")
+                : i18n.t("settings.settings.options.ticketSideBarHelp")}
+            </FormHelperText>
+          </FormControl>
+        </Grid>
+<Grid xs={12} sm={6} md={4} item>
           <FormControl className={classes.selectContainer}>
             <InputLabel id="transferredTicketStatus-label"> {i18n.t("settings.settings.options.transferredTicketStatus")}</InputLabel>
             <Select

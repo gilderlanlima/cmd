@@ -11,6 +11,7 @@ import TicketsListSkeleton from "../TicketsListSkeleton";
 import useTickets from "../../hooks/useTickets";
 import { i18n } from "../../translate/i18n";
 import { AuthContext } from "../../context/Auth/AuthContext";
+import useCompanySettings from "../../hooks/useSettings/companySettings";
 
 const useStyles = makeStyles((theme) => ({
     ticketsListWrapper: {
@@ -294,6 +295,17 @@ const TicketsListCustom = (props) => {
     const { profile, queues } = user;
     const showTicketWithoutQueue = user.allTicket === 'enable';
     const companyId = user.companyId;
+
+    // Empresa escolhe o que a barra lateral de cada atendimento mostra
+    const { get: getCompanySetting } = useCompanySettings();
+    const [sideBar, setSideBar] = useState("connection");
+    useEffect(() => {
+        let ativo = true;
+        getCompanySetting({ column: "ticketSideBar" })
+            .then((data) => ativo && data?.ticketSideBar && setSideBar(data.ticketSideBar))
+            .catch(() => {});
+        return () => { ativo = false; };
+    }, [companyId]);
 
     useEffect(() => {
         dispatch({ type: "RESET" });
@@ -579,6 +591,7 @@ const TicketsListCustom = (props) => {
                                             ticket={ticket}
                                             key={ticket.id}
                                             setTabOpen={setTabOpen}
+                                            sideBar={sideBar}
                                         />
                                     ))}
                                 </div>

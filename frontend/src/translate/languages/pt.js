@@ -1723,6 +1723,12 @@ const messages = {
             requiredTag: "Tag obrigatoria para fechar ticket",
             closeTicketOnTransfer:
               "Fechar ticket ao transferir para outra fila",
+            ticketSideBar: "Barra lateral do atendimento",
+            sideBarConnection: "Conexão",
+            sideBarQueue: "Fila",
+            sideBarUser: "Atendente",
+            ticketSideBarHelp: "O que aparece na faixa colorida de cada atendimento",
+            sideBarNoUser: "Sem atendente",
             transferredTicketStatus:
               "Status do ticket ao transferir com usuário",
             DirectTicketsToWallets:

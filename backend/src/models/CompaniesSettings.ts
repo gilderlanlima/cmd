@@ -129,6 +129,10 @@ class CompaniesSettings extends Model<CompaniesSettings> {
   @Column
   informarValorVenda: boolean;
 
+  @Default("connection")
+  @Column
+  ticketSideBar: string;
+
   @Column
   motivosFinalizacao: string; // JSON string com array de motivos padrão
 }
