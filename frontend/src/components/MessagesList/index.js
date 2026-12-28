@@ -420,6 +420,24 @@ const reducer = (state, action) => {
     return [...state];
   }
 
+  // Recupera o que o tempo real tenha perdido
+  if (action.type === "SYNC_MESSAGES") {
+    let changed = false;
+    const merged = [...state];
+    action.payload.forEach((message) => {
+      const index = merged.findIndex((m) => m.id === message.id);
+      if (index === -1) {
+        merged.push(message);
+        changed = true;
+      } else if (merged[index].updatedAt < message.updatedAt) {
+        merged[index] = message;
+        changed = true;
+      }
+    });
+    if (!changed) return state;
+    return merged.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+  }
+
   if (action.type === "UPDATE_MESSAGE") {
     const messageToUpdate = action.payload;
     const messageIndex = state.findIndex((m) => m.id === messageToUpdate.id);
@@ -434,6 +452,8 @@ const reducer = (state, action) => {
   if (action.type === "RESET") {
     return [];
   }
+
+  return state;
 };
 
 const MessagesList = ({
@@ -542,6 +562,39 @@ const MessagesList = ({
       clearTimeout(delayDebounceFn);
     };
   }, [pageNumber, ticketId, selectedQueuesMessage]);
+
+  const listRef = useRef(messagesList);
+  listRef.current = messagesList;
+
+  // Sem precisar atualizar a pagina: confere as mensagens ao reconectar,
+  // ao voltar para a aba e a cada 15 segundos com a conversa visivel
+  useEffect(() => {
+    if (isNil(ticketId) || ticketId === "undefined") return;
+
+    const sync = async () => {
+      if (document.hidden || !listRef.current.length) return;
+      try {
+        const { data } = await api.get("/messages/" + ticketId, {
+          params: { pageNumber: 1, selectedQueues: JSON.stringify(selectedQueuesMessage) },
+        });
+        if (currentTicketId.current !== ticketId) return;
+        const hasNew = data.messages.some((m) => !listRef.current.some((k) => k.id === m.id));
+        dispatch({ type: "SYNC_MESSAGES", payload: data.messages });
+        if (hasNew) scrollToBottom();
+      } catch (err) {
+        console.log("Falha ao sincronizar mensagens", err);
+      }
+    };
+
+    const timer = setInterval(sync, 15000);
+    socket.on("connect", sync);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      clearInterval(timer);
+      socket.off("connect", sync);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [ticketId, selectedQueuesMessage]);
 
   useEffect(() => {
     if (ticketId === "undefined") {

@@ -99,6 +99,7 @@ class SocketWorker {
       if (!this.socket || !this.socket.connected) {
         console.log("Tentando reconectar após desconexão");
         this.connect();
+        this.reopen();
       }
     }, 1000);
   }
@@ -107,6 +108,13 @@ class SocketWorker {
   connect() {
     if (!this.socket) {
       this.configureSocket();
+    }
+  }
+
+  // Quando o servidor encerra a conexao, o socket.io nao reconecta sozinho
+  reopen() {
+    if (this.socket && !this.socket.connected) {
+      this.socket.connect();
     }
   }
 

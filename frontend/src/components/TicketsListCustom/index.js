@@ -312,7 +312,20 @@ const TicketsListCustom = (props) => {
         setPageNumber(1);
     }, [status, searchParam, dispatch, showAll, tags, users, forceSearch, selectedQueueIds, whatsappIds, statusFilter, sortTickets, searchOnMessages]);
 
+    // Recarrega a lista quando a conexao volta ou o usuario retorna para a aba
+    const [reloadKey, setReloadKey] = useState(0);
+    useEffect(() => {
+        const reload = () => !document.hidden && setReloadKey((k) => k + 1);
+        socket.on("connect", reload);
+        document.addEventListener("visibilitychange", reload);
+        return () => {
+            socket.off("connect", reload);
+            document.removeEventListener("visibilitychange", reload);
+        };
+    }, [socket]);
+
     const { tickets, hasMore, loading } = useTickets({
+        reloadKey,
         pageNumber,
         searchParam,
         status,

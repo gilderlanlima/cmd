@@ -2,6 +2,12 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.17.2
+
+- `fix: mensagens sem atualizar a pagina e encaminhamento de anexos`
+
+A conversa aberta confere mensagens novas ao reconectar, ao voltar para a aba e a cada 15 segundos. Encaminhar imagem, PDF e audio voltou a funcionar. Corrigida uma falha de seguranca na busca de mensagem.
+
 ## 3.17.1
 
 - `style: lista de atendimentos mais compacta`

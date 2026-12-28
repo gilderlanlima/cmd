@@ -1,3 +1,5 @@
+import uploadConfig from "../config/upload";
+import mime from "mime-types";
 import { jidUser, resolveNames, Mention } from "../helpers/GroupMentions";
 import GetTicketWbot from "../helpers/GetTicketWbot";
 import { Request, Response } from "express";
@@ -392,7 +394,7 @@ export const forwardMessage = async (
   const message = await ShowMessageService(messageId);
   const contact = await ShowContactService(contactId, companyId);
 
-  if (!message) {
+  if (!message || message.companyId !== companyId) {
     return res.status(404).send("Message not found");
   }
   if (!contact) {
@@ -468,22 +470,21 @@ export const forwardMessage = async (
     }
   } else {
 
-    const mediaUrl = message.mediaUrl.replace(`:${process.env.PORT}`, '');
-    const fileName = obterNomeEExtensaoDoArquivo(mediaUrl);
+    // Nome do arquivo como foi gravado, dentro da pasta da empresa
+    const storedFile: string = message.getDataValue("mediaUrl");
+    const fileName = obterNomeEExtensaoDoArquivo(storedFile);
 
     if (body === fileName) {
       body = "";
     }
 
-    const publicFolder = path.join(__dirname, '..', '..', '..', 'backend', 'public');
-
-    const filePath = path.join(publicFolder, `company${createTicket.companyId}`, fileName)
+    const filePath = path.join(uploadConfig.directory, `company${message.companyId}`, storedFile);
 
     const mediaSrc = {
       fieldname: 'medias',
       originalname: fileName,
       encoding: '7bit',
-      mimetype: message.mediaType,
+      mimetype: mime.lookup(fileName) || message.mediaType,
       filename: fileName,
       path: filePath
     } as Express.Multer.File
