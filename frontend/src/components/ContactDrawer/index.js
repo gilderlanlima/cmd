@@ -90,34 +90,33 @@ const useStyles = makeStyles(theme => ({
 		color: theme.palette.primary.contrastText,
 		marginLeft: 4,
 	},
-	drawerPaper: {
-		width: drawerWidth,
-		display: "flex",
-		flexDirection: "column",
-		borderTop: "1px solid rgba(0, 0, 0, 0.12)",
-		borderRight: "1px solid rgba(0, 0, 0, 0.12)",
-		borderBottom: "1px solid rgba(0, 0, 0, 0.12)",
-		borderTopRightRadius: 4,
-		borderBottomRightRadius: 4,
-		height: "100%",
-		overflow: "hidden", // Importante para evitar overflow no drawer principal
-		[theme.breakpoints.down('sm')]: {
-			width: "100%", // No mobile, usar largura total
-			borderRadius: 0, // Sem bordas arredondadas no mobile
-		},
-	},
-	header: {
-		display: "flex",
-		borderBottom: "1px solid rgba(0, 0, 0, 0.12)",
-		backgroundColor: theme.palette.inputBackground,
-		alignItems: "center",
-		padding: theme.spacing(0, 1),
-		minHeight: "50px",
-		justifyContent: "flex-start",
-		flexShrink: 0,
-		position: "relative",
-		zIndex: 1,
-	},
+  drawerPaper: {
+    width: drawerWidth,
+    display: "flex",
+    flexDirection: "column",
+    borderLeft: `1px solid ${theme.mode === "light" ? "#eef0f4" : "rgba(255,255,255,0.08)"}`,
+    height: "100%",
+    overflow: "hidden",
+    "& .MuiPaper-outlined": {
+      borderColor: theme.mode === "light" ? "#eef0f4" : "rgba(255,255,255,0.08)",
+      borderRadius: 10,
+    },
+    [theme.breakpoints.down("sm")]: {
+      width: "100%",
+    },
+  },
+  header: {
+    display: "flex",
+    borderBottom: `1px solid ${theme.mode === "light" ? "#eef0f4" : "rgba(255,255,255,0.08)"}`,
+    backgroundColor: theme.palette.background.paper,
+    alignItems: "center",
+    gap: 4,
+    padding: "0 8px",
+    minHeight: 56,
+    flexShrink: 0,
+    position: "relative",
+    zIndex: 1,
+  },
 	// headerTitle: {
 	// 	flexGrow: 1,
 	// 	textAlign: "center",
@@ -127,21 +126,24 @@ const useStyles = makeStyles(theme => ({
 	// 	overflow: "hidden",
 	// 	textOverflow: "ellipsis",
 	// },
-	profileSection: {
-		flexShrink: 0,
-		backgroundColor: theme.palette.inputBackground,
-	},
-	searchContainer: {
-		padding: theme.spacing(1, 2),
-		backgroundColor: theme.palette.background.paper,
-		borderBottom: "1px solid rgba(0, 0, 0, 0.12)",
-		flexShrink: 0,
-	},
-	searchField: {
-		"& .MuiOutlinedInput-root": {
-			height: 40,
-		}
-	},
+  profileSection: {
+    flexShrink: 0,
+    backgroundColor: theme.palette.background.paper,
+  },
+  searchContainer: {
+    padding: "4px 12px 8px",
+    backgroundColor: theme.palette.background.paper,
+    flexShrink: 0,
+  },
+  searchField: {
+    "& .MuiOutlinedInput-root": {
+      height: 36,
+      borderRadius: 9,
+      fontSize: 13,
+      backgroundColor: theme.mode === "light" ? "#f1f3f7" : "rgba(255,255,255,0.07)",
+    },
+    "& .MuiOutlinedInput-notchedOutline": { borderColor: "transparent" },
+  },
 	searchResults: {
 		maxHeight: 200,
 		overflow: "auto",
@@ -175,11 +177,11 @@ const useStyles = makeStyles(theme => ({
 		color: theme.palette.text.secondary,
 		fontSize: "0.85rem",
 	},
-	tabsContainer: {
-		borderBottom: "1px solid rgba(0, 0, 0, 0.12)",
-		backgroundColor: theme.palette.background.paper,
-		flexShrink: 0,
-	},
+  tabsContainer: {
+    borderBottom: `1px solid ${theme.mode === "light" ? "#eef0f4" : "rgba(255,255,255,0.08)"}`,
+    backgroundColor: theme.palette.background.paper,
+    flexShrink: 0,
+  },
 	contentWrapper: {
 		display: "flex",
 		flexDirection: "column",
@@ -209,27 +211,20 @@ const useStyles = makeStyles(theme => ({
 		minHeight: 0,
 	},
 	// Avatar redondo e menor
-	contactAvatar: {
-		width: 80,
-		height: 80,
-		borderRadius: "50%",
-		margin: theme.spacing(1),
-		border: `2px solid ${theme.palette.primary.main}`,
-		cursor: "pointer", // Adicionar cursor pointer
-		"&:hover": {
-			opacity: 0.8,
-		},
-	},
-	contactHeader: {
-		display: "flex",
-		padding: theme.spacing(1),
-		flexDirection: "column",
-		alignItems: "center",
-		justifyContent: "center",
-		"& > *": {
-			margin: theme.spacing(0.5),
-		},
-	},
+  contactAvatar: {
+    width: 68,
+    height: 68,
+    borderRadius: "50%",
+    cursor: "pointer",
+    "&:hover": { opacity: 0.8 },
+  },
+  contactHeader: {
+    display: "flex",
+    padding: "14px 12px 6px",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: 6,
+  },
 	contactDetails: {
 		marginTop: 8,
 		padding: 8,
@@ -244,12 +239,15 @@ const useStyles = makeStyles(theme => ({
 		marginTop: 4,
 		padding: 6,
 	},
-	switchContainer: {
-		padding: theme.spacing(1, 2),
-		backgroundColor: theme.palette.background.paper,
-		marginBottom: theme.spacing(1),
-		flexShrink: 0,
-	},
+  switchContainer: {
+    display: "flex",
+    alignItems: "center",
+    margin: "0 12px 4px",
+    padding: "2px 8px",
+    borderRadius: 9,
+    backgroundColor: theme.mode === "light" ? "#f1f3f7" : "rgba(255,255,255,0.07)",
+    flexShrink: 0,
+  },
 	mediaGrid: {
 		padding: theme.spacing(1),
 	},
@@ -295,20 +293,17 @@ const useStyles = makeStyles(theme => ({
 		marginBottom: theme.spacing(0.5),
 	},
 	// Novos estilos para os ícones de ação
-	contactActions: {
-		display: "flex",
-		flexDirection: "row",
-		gap: theme.spacing(1),
-		marginTop: theme.spacing(1),
-		justifyContent: "center",
-	},
-	actionIcon: {
-		backgroundColor: theme.palette.background.paper,
-		border: `1px solid ${theme.palette.divider}`,
-		"&:hover": {
-			backgroundColor: theme.palette.action.hover,
-		},
-	},
+  contactActions: {
+    display: "flex",
+    gap: 8,
+    justifyContent: "center",
+  },
+  actionIcon: {
+    backgroundColor: theme.mode === "light" ? "#f1f3f7" : "rgba(255,255,255,0.07)",
+    borderRadius: 10,
+    padding: 8,
+    "& .MuiSvgIcon-root": { fontSize: 19 },
+  },
 	editIcon: {
 		color: theme.palette.primary.main,
 	},
@@ -324,10 +319,10 @@ const useStyles = makeStyles(theme => ({
 		padding: theme.spacing(0.5, 1),
 	},
 	// Garantir que o CardHeader não cause overflow
-	contactCardHeader: {
-		width: '100%',
-		padding: theme.spacing(1),
-	},
+  contactCardHeader: {
+    width: "100%",
+    textAlign: "center",
+  },
 	participantsList: {
 		padding: 0,
 	},
@@ -1167,32 +1162,15 @@ const ContactDrawer = ({ open, handleDrawerClose, contact, ticket, loading }) =>
 						<CloseIcon />
 					</IconButton>
 					{/* <Typography className={classes.headerTitle} variant="subtitle1"> */}
-					<Typography style={{ justifySelf: "center" }}>
+					<Typography style={{ fontSize: 15, fontWeight: 600 }}>
 						{i18n.t("contactDrawer.header")}
 					</Typography>
 				</div>
 
 				<div className={classes.contentWrapper}>
-					{/* Seção de Switch */}
-					<Box className={classes.switchContainer}>
-						<Typography
-							style={{ marginBottom: 0 }}
-							variant="subtitle2"
-						>
-							<Switch
-								size="small"
-								checked={acceptAudioMessage}
-								onChange={() => handleContactToggleAcceptAudio()}
-								name="disableBot"
-								color="primary"
-							/>
-							{i18n.t("ticketOptionsMenu.acceptAudioMessage")}
-						</Typography>
-					</Box>
-
 					{/* Seção do Perfil */}
 					<div className={classes.profileSection}>
-						<Paper square variant="outlined" className={classes.contactHeader}>
+						<div className={classes.contactHeader}>
 							{/* Avatar redondo e menor - CLICÁVEL */}
 							<Avatar
 								src={contact?.urlPicture}
@@ -1205,7 +1183,7 @@ const ContactDrawer = ({ open, handleDrawerClose, contact, ticket, loading }) =>
 
 							<div className={classes.contactCardHeader}>
 								{/* Nome completo */}
-								<Typography variant="h6" align="center" style={{ marginBottom: 8 }}>
+								<Typography align="center" style={{ fontSize: 16, fontWeight: 600 }}>
 									{contact.name}
 								</Typography>
 
@@ -1230,9 +1208,11 @@ const ContactDrawer = ({ open, handleDrawerClose, contact, ticket, loading }) =>
 								</Typography>
 
 								{/* LID */}
-								<Typography style={{ fontSize: 12, textAlign: "center", marginBottom: 4 }}>
-									LID: {contact.lid || ""}
-								</Typography>
+								{contact.lid && (
+									<Typography color="textSecondary" style={{ fontSize: 11 }}>
+										LID: {contact.lid}
+									</Typography>
+								)}
 
 								{/* Email */}
 								{contact.email && (
@@ -1285,8 +1265,24 @@ const ContactDrawer = ({ open, handleDrawerClose, contact, ticket, loading }) =>
 							</div>
 
 							{(contact.id && openForm) && <ContactForm initialContact={contact} onCancel={() => setOpenForm(false)} />}
-						</Paper>
+						</div>
 					</div>
+
+					{/* Seção de Switch */}
+					<Box className={classes.switchContainer}>
+						<Typography
+							style={{ fontSize: 13 }}
+						>
+							<Switch
+								size="small"
+								checked={acceptAudioMessage}
+								onChange={() => handleContactToggleAcceptAudio()}
+								name="disableBot"
+								color="primary"
+							/>
+							{i18n.t("ticketOptionsMenu.acceptAudioMessage")}
+						</Typography>
+					</Box>
 
 					{/* Campo de Pesquisa */}
 					<Box className={classes.searchContainer}>

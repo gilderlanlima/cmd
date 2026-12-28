@@ -2,6 +2,11 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.19.0
+
+- `feat: novo layout do painel do contato e da barra de digitacao`
+- `feat: novo layout da janela de novo atendimento`
+
 ## 3.18.0
 
 - `feat: novo layout da tela de atendimentos`

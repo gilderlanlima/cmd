@@ -5,9 +5,6 @@ import { makeStyles } from "@material-ui/core/styles";
 import Button from "@material-ui/core/Button";
 import TextField from "@material-ui/core/TextField";
 import Dialog from "@material-ui/core/Dialog";
-import DialogActions from "@material-ui/core/DialogActions";
-import DialogContent from "@material-ui/core/DialogContent";
-import DialogTitle from "@material-ui/core/DialogTitle";
 import Typography from "@material-ui/core/Typography";
 import Autocomplete, { createFilterOptions } from "@material-ui/lab/Autocomplete";
 import CircularProgress from "@material-ui/core/CircularProgress";
@@ -17,21 +14,68 @@ import ButtonWithSpinner from "../ButtonWithSpinner";
 import ContactModal from "../ContactModal";
 import toastError from "../../errors/toastError";
 import { AuthContext } from "../../context/Auth/AuthContext";
-import { Grid, ListItemText, MenuItem, Select } from "@material-ui/core";
+import { Avatar, IconButton } from "@material-ui/core";
 import { toast } from "react-toastify";
-import { Facebook, Instagram, WhatsApp } from "@material-ui/icons";
+import { Chat, Close, Facebook, Instagram, Search, WhatsApp } from "@material-ui/icons";
 import ShowTicketOpen from "../ShowTicketOpenModal";
 
-const useStyles = makeStyles((theme) => ({
-  online: {
-    fontSize: 11,
-    color: "#25d366"
-  },
-  offline: {
-    fontSize: 11,
-    color: "#e1306c"
-  }
-}));
+const useStyles = makeStyles((theme) => {
+  const line = theme.mode === "light" ? "#e4e7ec" : "rgba(255,255,255,0.14)";
+  const soft = theme.mode === "light" ? "#f7f8fa" : "rgba(255,255,255,0.05)";
+  const primary = theme.palette.primary.main;
+  return {
+    paper: { width: 480, maxWidth: "calc(100vw - 32px)", borderRadius: 16, margin: 16 },
+    header: { display: "flex", alignItems: "center", gap: 14, padding: "20px 20px 16px" },
+    headerIcon: {
+      width: 46, height: 46, flex: "none", borderRadius: 14, color: "#fff",
+      display: "flex", alignItems: "center", justifyContent: "center",
+      background: `linear-gradient(135deg, ${primary}, ${primary}b3)`,
+      boxShadow: `0 8px 18px ${primary}45`,
+    },
+    title: { fontSize: 18, fontWeight: 700, lineHeight: 1.3 },
+    subtitle: { fontSize: 13, color: theme.palette.text.secondary },
+    close: { marginLeft: "auto", alignSelf: "flex-start" },
+    body: { padding: "4px 20px 20px", display: "flex", flexDirection: "column", gap: 18 },
+    label: {
+      fontSize: 11, fontWeight: 700, letterSpacing: "0.07em", textTransform: "uppercase",
+      color: theme.palette.text.secondary, marginBottom: 8,
+    },
+    search: {
+      "& .MuiOutlinedInput-root": { borderRadius: 12, backgroundColor: soft, paddingLeft: 12 },
+      "& .MuiOutlinedInput-notchedOutline": { borderColor: line },
+    },
+    card: {
+      display: "flex", alignItems: "center", gap: 12, padding: "10px 12px",
+      borderRadius: 12, border: `1px solid ${line}`, background: soft,
+    },
+    cardName: { fontSize: 14, fontWeight: 600, lineHeight: 1.35 },
+    cardInfo: { fontSize: 12, color: theme.palette.text.secondary },
+    option: { display: "flex", alignItems: "center", gap: 10, width: "100%" },
+    choices: { display: "flex", flexWrap: "wrap", gap: 8 },
+    queue: {
+      display: "inline-flex", alignItems: "center", gap: 8, padding: "8px 14px",
+      borderRadius: 999, border: `1px solid ${line}`, background: "transparent",
+      color: "inherit", font: "inherit", fontSize: 13, fontWeight: 600, cursor: "pointer",
+      transition: "all .15s",
+      "&:hover": { background: soft },
+    },
+    dot: { width: 9, height: 9, borderRadius: "50%", flex: "none" },
+    connections: { display: "flex", flexDirection: "column", gap: 8, maxHeight: 176, overflowY: "auto" },
+    connection: {
+      display: "flex", alignItems: "center", gap: 12, width: "100%", textAlign: "left",
+      padding: "10px 12px", borderRadius: 12, border: `1px solid ${line}`,
+      background: "transparent", color: "inherit", font: "inherit", cursor: "pointer",
+      "&:hover": { background: soft },
+    },
+    selected: { borderColor: `${primary} !important`, background: `${primary}10 !important` },
+    status: { marginLeft: "auto", display: "flex", alignItems: "center", gap: 6, fontSize: 12 },
+    footer: {
+      display: "flex", justifyContent: "flex-end", gap: 8, padding: "14px 20px",
+      borderTop: `1px solid ${line}`,
+    },
+    button: { borderRadius: 10, textTransform: "none", fontWeight: 600, padding: "7px 18px" },
+  };
+});
 
 const filter = createFilterOptions({
   trim: true,
@@ -71,7 +115,10 @@ const NewTicketModal = ({ modalOpen, onClose, initialContact }) => {
         api
           // .get(`/whatsapp/filter`, { params: { companyId, session: 0, channel: channelFilter } })
           .get(`/whatsapp`, { params: { companyId, session: 0 } })
-          .then(({ data }) => setWhatsapps(data));
+          .then(({ data }) => {
+            setWhatsapps(data);
+            if (data?.length === 1) setSelectedWhatsapp(data[0].id);
+          });
 
         // .then(({ data }) => {
         //   const mappedWhatsapps = data.map((whatsapp) => ({
@@ -239,15 +286,25 @@ const NewTicketModal = ({ modalOpen, onClose, initialContact }) => {
 
   const renderOption = option => {
     if (option.number) {
-      return <>
-        {IconChannel(option.channel)}
-        <Typography component="span" style={{ fontSize: 14, marginLeft: "10px", display: "inline-flex", alignItems: "center", lineHeight: "2" }}>
-          {option.name} - {option.number}
-        </Typography>
-      </>
-    } else {
-      return `${i18n.t("newTicketModal.add")} ${option.name}`;
+      return (
+        <div className={classes.option}>
+          <Avatar src={option.urlPicture} style={{ width: 34, height: 34 }}>
+            {option.name?.charAt(0)?.toUpperCase()}
+          </Avatar>
+          <div style={{ minWidth: 0 }}>
+            <Typography noWrap className={classes.cardName}>{option.name}</Typography>
+            <Typography noWrap className={classes.cardInfo}>{option.number}</Typography>
+          </div>
+          <span style={{ marginLeft: "auto" }}>{IconChannel(option.channel)}</span>
+        </div>
+      );
     }
+    return (
+      <div className={classes.option}>
+        <Avatar style={{ width: 34, height: 34 }}>+</Avatar>
+        {i18n.t("newTicketModal.add")} {option.name}
+      </div>
+    );
   };
 
   const renderOptionLabel = option => {
@@ -258,177 +315,169 @@ const NewTicketModal = ({ modalOpen, onClose, initialContact }) => {
     }
   };
 
-  const renderContactAutocomplete = () => {
-    if (initialContact === undefined || initialContact.id === undefined) {
+  const fromContact = initialContact !== undefined && initialContact.id !== undefined;
+
+  const renderContact = () => {
+    if (selectedContact) {
       return (
-        <Grid xs={12} item>
-          <Autocomplete
-            fullWidth
-            options={options}
-            loading={loading}
-            clearOnBlur
-            autoHighlight
-            freeSolo
-            clearOnEscape
-            getOptionLabel={renderOptionLabel}
-            renderOption={renderOption}
-            filterOptions={createAddContactOption}
-            onChange={(e, newValue) => {
-              setChannelFilter(newValue ? newValue.channel : "whatsapp");
-              handleSelectOption(e, newValue)
-            }}
-            renderInput={params => (
-              <TextField
-                {...params}
-                label={i18n.t("newTicketModal.fieldLabel")}
-                variant="outlined"
-                autoFocus
-                onChange={e => setSearchParam(e.target.value)}
-                onKeyPress={e => {
-                  if (loading || !selectedContact) return;
-                  else if (e.key === "Enter") {
-                    handleSaveTicket(selectedContact.id);
-                  }
-                }}
-                InputProps={{
-                  ...params.InputProps,
-                  endAdornment: (
-                    <React.Fragment>
-                      {loading ? (
-                        <CircularProgress color="inherit" size={20} />
-                      ) : null}
-                      {params.InputProps.endAdornment}
-                    </React.Fragment>
-                  ),
-                }}
-              />
-            )}
-          />
-        </Grid>
-      )
+        <div className={classes.card}>
+          <Avatar src={selectedContact.urlPicture}>
+            {selectedContact.name?.charAt(0)?.toUpperCase()}
+          </Avatar>
+          <div style={{ minWidth: 0 }}>
+            <Typography noWrap className={classes.cardName}>{selectedContact.name}</Typography>
+            <Typography noWrap className={classes.cardInfo}>{selectedContact.number}</Typography>
+          </div>
+          {!fromContact && (
+            <Button
+              size="small"
+              color="primary"
+              className={classes.button}
+              style={{ marginLeft: "auto" }}
+              onClick={() => { setSelectedContact(null); setSearchParam(""); }}
+            >
+              Trocar
+            </Button>
+          )}
+        </div>
+      );
     }
-    return null;
-  }
+    return (
+      <Autocomplete
+        fullWidth
+        options={options}
+        loading={loading}
+        clearOnBlur
+        autoHighlight
+        freeSolo
+        clearOnEscape
+        getOptionLabel={renderOptionLabel}
+        renderOption={renderOption}
+        filterOptions={createAddContactOption}
+        onChange={(e, newValue) => {
+          setChannelFilter(newValue ? newValue.channel : "whatsapp");
+          handleSelectOption(e, newValue)
+        }}
+        renderInput={params => (
+          <TextField
+            {...params}
+            placeholder="Nome ou número (mínimo 3 caracteres)"
+            variant="outlined"
+            size="small"
+            autoFocus
+            className={classes.search}
+            onChange={e => setSearchParam(e.target.value)}
+            InputProps={{
+              ...params.InputProps,
+              startAdornment: <Search fontSize="small" color="disabled" />,
+              endAdornment: (
+                <React.Fragment>
+                  {loading ? <CircularProgress color="inherit" size={18} /> : null}
+                  {params.InputProps.endAdornment}
+                </React.Fragment>
+              ),
+            }}
+          />
+        )}
+      />
+    );
+  };
+
+  const ready = Boolean(selectedContact) && selectedQueue !== "";
 
   return (
     <>
+      <Dialog open={modalOpen} onClose={handleClose} classes={{ paper: classes.paper }}>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (ready && !loading) handleSaveTicket(selectedContact.id);
+          }}
+        >
+          <div className={classes.header}>
+            <div className={classes.headerIcon}>
+              <Chat />
+            </div>
+            <div>
+              <Typography className={classes.title}>{i18n.t("newTicketModal.title")}</Typography>
+              <Typography className={classes.subtitle}>Escolha o contato, a fila e a conexão</Typography>
+            </div>
+            <IconButton size="small" className={classes.close} onClick={handleClose} aria-label="fechar">
+              <Close fontSize="small" />
+            </IconButton>
+          </div>
 
-      <Dialog open={modalOpen} onClose={handleClose}>
-        <DialogTitle id="form-dialog-title">
-          {i18n.t("newTicketModal.title")}
-        </DialogTitle>
-        <DialogContent dividers>
-          <Grid style={{ width: 300 }} container spacing={2}>
-            {/* CONTATO */}
-            {renderContactAutocomplete()}
-            {/* FILA */}
-            <Grid xs={12} item>
-              <Select
-                required
-                fullWidth
-                displayEmpty
-                variant="outlined"
-                value={selectedQueue}
-                onChange={(e) => {
-                  setSelectedQueue(e.target.value)
-                }}
-                MenuProps={{
-                  anchorOrigin: {
-                    vertical: "bottom",
-                    horizontal: "left",
-                  },
-                  transformOrigin: {
-                    vertical: "top",
-                    horizontal: "left",
-                  },
-                  getContentAnchorEl: null,
-                }}
-                renderValue={() => {
-                  if (selectedQueue === "") {
-                    return "Selecione uma fila"
-                  }
-                  const queue = user.queues.find(q => q.id === selectedQueue)
-                  return queue.name
-                }}
-              >
-                {user.queues?.length > 0 &&
-                  user.queues.map((queue, key) => (
-                    <MenuItem dense key={key} value={queue.id}>
-                      <ListItemText primary={queue.name} />
-                    </MenuItem>
-                  ))
-                }
-              </Select>
-            </Grid>
-            {/* CONEXAO */}
-            <Grid xs={12} item>
-              <Select
-                required
-                fullWidth
-                displayEmpty
-                variant="outlined"
-                value={selectedWhatsapp}
-                onChange={(e) => {
-                  setSelectedWhatsapp(e.target.value)
-                }}
-                MenuProps={{
-                  anchorOrigin: {
-                    vertical: "bottom",
-                    horizontal: "left",
-                  },
-                  transformOrigin: {
-                    vertical: "top",
-                    horizontal: "left",
-                  },
-                  getContentAnchorEl: null,
-                }}
-                renderValue={() => {
-                  if (selectedWhatsapp === "") {
-                    return "Selecione uma Conexão"
-                  }
-                  const whatsapp = whatsapps.find(w => w.id === selectedWhatsapp)
-                  return whatsapp?.name
-                }}
-              >
-                {whatsapps?.length > 0 &&
-                  whatsapps.map((whatsapp, key) => (
-                    <MenuItem dense key={key} value={whatsapp.id}>
-                      <ListItemText
-                        primary={
-                          <>
-                            {IconChannel(whatsapp.channel)}
-                            <Typography component="span" style={{ fontSize: 14, marginLeft: "10px", display: "inline-flex", alignItems: "center", lineHeight: "2" }}>
-                              {whatsapp.name} &nbsp; <p className={(whatsapp.status) === 'CONNECTED' ? classes.online : classes.offline} >({whatsapp.status})</p>
-                            </Typography>
-                          </>
-                        }
-                      />
-                    </MenuItem>
-                  ))}
-              </Select>
-            </Grid>
-          </Grid>
-        </DialogContent>
-        <DialogActions>
-          <Button
-            onClick={handleClose}
-            color="secondary"
-            disabled={loading}
-            variant="outlined"
-          >
-            {i18n.t("newTicketModal.buttons.cancel")}
-          </Button>
-          <ButtonWithSpinner
-            variant="contained"
-            type="button"
-            disabled={!selectedContact}
-            onClick={() => handleSaveTicket(selectedContact.id)}
-            color="primary"
-            loading={loading}
-          >
-            {i18n.t("newTicketModal.buttons.ok")}
-          </ButtonWithSpinner>
-        </DialogActions>
+          <div className={classes.body}>
+            <div>
+              <div className={classes.label}>Contato</div>
+              {renderContact()}
+            </div>
+
+            <div>
+              <div className={classes.label}>Fila</div>
+              <div className={classes.choices}>
+                {user.queues?.map((queue) => {
+                  const active = selectedQueue === queue.id;
+                  return (
+                    <button
+                      type="button"
+                      key={queue.id}
+                      aria-pressed={active}
+                      className={classes.queue}
+                      style={active ? { borderColor: queue.color, background: `${queue.color}1f` } : undefined}
+                      onClick={() => setSelectedQueue(queue.id)}
+                    >
+                      <span className={classes.dot} style={{ background: queue.color }} />
+                      {queue.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <div className={classes.label}>Conexão</div>
+              <div className={classes.connections}>
+                {whatsapps?.map((whatsapp) => {
+                  const active = selectedWhatsapp === whatsapp.id;
+                  const online = whatsapp.status === "CONNECTED";
+                  return (
+                    <button
+                      type="button"
+                      key={whatsapp.id}
+                      aria-pressed={active}
+                      className={`${classes.connection} ${active ? classes.selected : ""}`}
+                      onClick={() => setSelectedWhatsapp(whatsapp.id)}
+                    >
+                      {IconChannel(whatsapp.channel)}
+                      <span className={classes.cardName}>{whatsapp.name}</span>
+                      <span className={classes.status} style={{ color: online ? "#12a150" : "#d92d20" }}>
+                        <span className={classes.dot} style={{ background: online ? "#12a150" : "#d92d20" }} />
+                        {online ? "Conectado" : "Desconectado"}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <div className={classes.footer}>
+            <Button onClick={handleClose} disabled={loading} className={classes.button}>
+              {i18n.t("newTicketModal.buttons.cancel")}
+            </Button>
+            <ButtonWithSpinner
+              variant="contained"
+              type="submit"
+              color="primary"
+              disabled={!ready}
+              loading={loading}
+              className={classes.button}
+            >
+              {i18n.t("newTicketModal.buttons.ok")}
+            </ButtonWithSpinner>
+          </div>
+        </form>
         {contactModalOpen && (
           <ContactModal
             open={contactModalOpen}
@@ -445,7 +494,7 @@ const NewTicketModal = ({ modalOpen, onClose, initialContact }) => {
             queue={queueTicketOpen}
           />
         )}
-      </Dialog >
+      </Dialog>
     </>
   );
 };

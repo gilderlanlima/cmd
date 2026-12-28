@@ -946,11 +946,11 @@ const messages = {
         },
       },
       newTicketModal: {
-        title: "Criar Ticket",
+        title: "Novo atendimento",
         fieldLabel: "Digite para pesquisar o contato",
         add: "Adicionar",
         buttons: {
-          ok: "Salvar",
+          ok: "Iniciar atendimento",
           cancel: "Cancelar",
         },
       },
@@ -1789,7 +1789,7 @@ const messages = {
         placeholderPrivateMessage:
           "Digite uma mensagem ou aperte / para respostas rápidas",
         placeholderOpen:
-          "Digite uma mensagem ou aperte / para respostas rápidas",
+          "Mensagem",
         placeholderClosed:
           "Reabra ou aceite esse ticket para enviar uma mensagem.",
         signMessage: "Assinar",

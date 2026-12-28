@@ -69,6 +69,10 @@ const useStyles = makeStyles((theme) => ({
     flexWrap: "wrap",
     justifyContent: "flex-end",
     gap: 4,
+    [theme.breakpoints.up("md")]: {
+      flexWrap: "nowrap",
+      flex: "0 0 auto",
+    },
     "& > *": {
       margin: 0,
     },

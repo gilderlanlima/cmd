@@ -99,11 +99,11 @@ const isMobileDevice = () => {
 
 const useStyles = makeStyles((theme) => ({
   mainWrapper: {
-    background: "#eee",
+    background: theme.palette.background.paper,
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
-    borderTop: "1px solid rgba(0, 0, 0, 0.12)",
+    borderTop: `1px solid ${theme.mode === "light" ? "#eef0f4" : "rgba(255,255,255,0.08)"}`,
     width: "100%",
     maxWidth: "100%",
     minWidth: 0,
@@ -143,44 +143,73 @@ const useStyles = makeStyles((theme) => ({
     overflow: "scroll",
   },
   newMessageBox: {
-    background: theme.palette.background.default,
+    background: theme.palette.background.paper,
     width: "100%",
     display: "flex",
-    padding: "7px",
+    padding: "8px 10px",
+    gap: 2,
     alignItems: "center",
+    "& .MuiIconButton-root": { padding: 7, borderRadius: 9 },
+    "& .MuiIconButton-root .MuiSvgIcon-root": { fontSize: 21 },
   },
   messageInputWrapper: {
-    padding: 6,
-    marginRight: 7,
-    background: theme.palette.background.paper,
+    padding: "3px 6px",
+    margin: "0 6px",
+    background: theme.mode === "light" ? "#f1f3f7" : "rgba(255,255,255,0.07)",
+    border: "1px solid transparent",
     display: "flex",
-    borderRadius: 20,
+    alignItems: "center",
+    borderRadius: 12,
+    minHeight: 40,
     flex: 1,
-    position: "relative", // ✅ Essencial para o position absolute funcionar
-    zIndex: 10, // ✅ Z-index base
+    position: "relative",
+    zIndex: 10,
+    fontSize: 14,
+    transition: "border-color .15s, box-shadow .15s",
+    "&:focus-within": {
+      borderColor: theme.palette.primary.main,
+      boxShadow: `0 0 0 3px ${theme.palette.primary.main}22`,
+    },
   },
 
   messageInputWrapperPrivate: {
-    padding: 6,
-    marginRight: 7,
-    background: "#F0E68C",
+    padding: "3px 6px",
+    margin: "0 6px",
+    background: theme.mode === "light" ? "#fff6c2" : "#4a4420",
+    border: "1px solid #e6cf4a",
     display: "flex",
-    borderRadius: 20,
+    alignItems: "center",
+    borderRadius: 12,
+    minHeight: 40,
     flex: 1,
-    position: "relative", // ✅ Essencial para o position absolute funcionar
-    zIndex: 10, // ✅ Z-index base
+    position: "relative",
+    zIndex: 10,
+    fontSize: 14,
+    transition: "border-color .15s, box-shadow .15s",
+    "&:focus-within": {
+      borderColor: "#c9a800",
+      boxShadow: `0 0 0 3px ${"#c9a800"}22`,
+    },
   },
 
   messageInputWrapperPending: {
-    padding: 6,
-    marginRight: 7,
-    background: "#FFE0B2",
+    padding: "3px 6px",
+    margin: "0 6px",
+    background: theme.mode === "light" ? "#fff0dc" : "#4a3419",
+    border: "1px solid #ff9800",
     display: "flex",
-    borderRadius: 20,
+    alignItems: "center",
+    borderRadius: 12,
+    minHeight: 40,
     flex: 1,
-    position: "relative", // ✅ Essencial para o position absolute funcionar
-    border: "2px solid #FF9800",
-    zIndex: 10, // ✅ Z-index base
+    position: "relative",
+    zIndex: 10,
+    fontSize: 14,
+    transition: "border-color .15s, box-shadow .15s",
+    "&:focus-within": {
+      borderColor: "#ff9800",
+      boxShadow: `0 0 0 3px ${"#ff9800"}22`,
+    },
   },
   messageInput: {
     paddingLeft: 10,
@@ -201,7 +230,7 @@ const useStyles = makeStyles((theme) => ({
     fontWeight: 500,
   },
   sendMessageIcons: {
-    color: grey[700],
+    color: theme.mode === "light" ? "#667085" : "#9aa4b2",
   },
   ForwardMessageIcons: {
     color: grey[700],
