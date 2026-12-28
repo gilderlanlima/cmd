@@ -55,7 +55,6 @@ const useStyles = makeStyles((theme) => ({
   ticket: {
     position: "relative",
     overflow: "hidden",
-    paddingLeft: theme.spacing(3.5)
     paddingLeft: theme.spacing(3),
     paddingTop: 3,
     paddingBottom: 3,

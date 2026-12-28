@@ -2,6 +2,12 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.17.3
+
+- `fix: tela "Welcome to nginx" apos atualizar`
+
+Um erro de sintaxe na lista de atendimentos impedia a geracao da tela. A atualizacao agora e interrompida se a tela nao for gerada, mantendo a versao anterior no ar.
+
 ## 3.17.2
 
 - `fix: mensagens sem atualizar a pagina e encaminhamento de anexos`

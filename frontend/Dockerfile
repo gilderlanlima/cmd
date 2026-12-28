@@ -3,7 +3,8 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm install --legacy-peer-deps && npm install --legacy-peer-deps --no-save ajv@8
 COPY . .
-RUN npm run build
+# O react-scripts termina sem erro mesmo com sintaxe quebrada; sem index.html a atualizacao para aqui
+RUN npm run build && test -f build/index.html
 
 FROM nginx:alpine
 COPY --from=build /app/build /usr/share/nginx/html
