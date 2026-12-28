@@ -632,6 +632,14 @@ const MainListItems = ({ collapsed, drawerClose }) => {
 
   return (
     <div onClick={drawerClose}>
+      {(user.profile === "admin" || user.allowConnections === "enabled") && (
+        <ListItemLink
+          to="/"
+          primary="Dashboard"
+          icon={<Dashboard />}
+          tooltip={collapsed}
+        />
+      )}
       <ListItemLink
         to="/tickets"
         primary={i18n.t("mainDrawer.listItems.tickets")}

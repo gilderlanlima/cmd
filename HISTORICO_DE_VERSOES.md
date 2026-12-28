@@ -2,6 +2,12 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.20.0
+
+- `feat: novo dashboard de atendimento`
+
+Painel no menu com indicadores do periodo comparados ao anterior, movimento por dia e hora, filas, equipe, grupos, conexoes, satisfacao, filtros e exportacao em Excel.
+
 ## 3.19.1
 
 - `fix: tela volta a atualizar sozinha e imagens chegam ao destinatario`
