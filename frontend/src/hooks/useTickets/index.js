@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import toastError from "../../errors/toastError";
 import { format, sub } from 'date-fns'
 import api from "../../services/api";
@@ -27,8 +27,13 @@ const useTickets = ({
   const [tickets, setTickets] = useState([]);
   const [count, setCount] = useState(0);
 
+  const lastReload = useRef(reloadKey);
+
   useEffect(() => {
-    setLoading(true);
+    // Recarga automatica (reconexao ou volta para a aba) nao mostra o esqueleto
+    const silent = lastReload.current !== reloadKey;
+    lastReload.current = reloadKey;
+    if (!silent) setLoading(true);
     const delayDebounceFn = setTimeout(() => {
       const fetchTickets = async () => {
         if (userFilter === undefined || userFilter === null) {

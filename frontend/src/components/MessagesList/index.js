@@ -389,7 +389,37 @@ const useStyles = makeStyles((theme) => ({
   }
 }));
 
+// Tira o "enviando" que corresponde a mensagem confirmada
+const dropSending = (list, message) => {
+  if (!message.fromMe || message.isPrivate || list.some((m) => m.id === message.id)) return list;
+  const text = (value) => (value || "").trim();
+  let index = list.findIndex((m) => m.isSending && text(m.body) === text(message.body));
+  // Variaveis como {{firstName}} mudam o texto: cai na mais antiga
+  if (index === -1) index = list.findIndex((m) => m.isSending);
+  return index === -1 ? list : list.filter((_, i) => i !== index);
+};
+
 const reducer = (state, action) => {
+  if (action.type === "ADD_SENDING") {
+    const last = state.find((m) => m.ticketId === action.payload.ticketId && m.ticket) || state[state.length - 1];
+    const now = new Date().toISOString();
+    return [...state, {
+      ...action.payload,
+      ticket: last?.ticket,
+      queueId: last?.queueId,
+      fromMe: true,
+      ack: 0,
+      mediaType: "extendedTextMessage",
+      createdAt: now,
+      updatedAt: now,
+      isSending: true
+    }];
+  }
+
+  if (action.type === "REMOVE_SENDING") {
+    return state.filter((m) => m.id !== action.payload);
+  }
+
   if (action.type === "LOAD_MESSAGES") {
     const messages = action.payload;
     const newMessages = [];
@@ -409,6 +439,7 @@ const reducer = (state, action) => {
 
   if (action.type === "ADD_MESSAGE") {
     const newMessage = action.payload;
+    state = dropSending(state, newMessage);
     const messageIndex = state.findIndex((m) => m.id === newMessage.id);
 
     if (messageIndex !== -1) {
@@ -423,8 +454,11 @@ const reducer = (state, action) => {
   // Recupera o que o tempo real tenha perdido
   if (action.type === "SYNC_MESSAGES") {
     let changed = false;
-    const merged = [...state];
+    let merged = [...state];
     action.payload.forEach((message) => {
+      const before = merged.length;
+      merged = dropSending(merged, message);
+      if (merged.length !== before) changed = true;
       const index = merged.findIndex((m) => m.id === message.id);
       if (index === -1) {
         merged.push(message);
@@ -562,6 +596,21 @@ const MessagesList = ({
       clearTimeout(delayDebounceFn);
     };
   }, [pageNumber, ticketId, selectedQueuesMessage]);
+
+  // A mensagem aparece assim que o atendente aperta enviar
+  useEffect(() => {
+    const onSending = ({ detail }) => {
+      dispatch({ type: "ADD_SENDING", payload: detail });
+      scrollToBottom();
+    };
+    const onFailed = ({ detail }) => dispatch({ type: "REMOVE_SENDING", payload: detail });
+    window.addEventListener("messageSending", onSending);
+    window.addEventListener("messageSendFailed", onFailed);
+    return () => {
+      window.removeEventListener("messageSending", onSending);
+      window.removeEventListener("messageSendFailed", onFailed);
+    };
+  }, []);
 
   const listRef = useRef(messagesList);
   listRef.current = messagesList;
@@ -1402,7 +1451,7 @@ const MessagesList = ({
                   variant="contained"
                   size="small"
                   id="messageActionsButton"
-                  disabled={message.isDeleted}
+                  disabled={message.isDeleted || message.isSending}
                   className={classes.messageActionsButton}
                   onClick={(e) => handleOpenMessageOptionsMenu(e, message)}
                 >

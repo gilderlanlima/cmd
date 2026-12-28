@@ -1384,12 +1384,49 @@ const MessageInput = ({
     }
   };
 
+  // Envios em fila, para chegarem na ordem em que foram digitados
+  const sendQueue = useRef(Promise.resolve());
+
   const handleSendMessage = async () => {
     if (!inputMessage || inputMessage.trim() === "") return;
     
     // ✅ VALIDAÇÃO: Impedir envio se precisa de template
     if (needsTemplate && isWhatsAppOfficial && !isTicketPending()) {
       toastError("Janela de 24h expirada! Envie um template Meta primeiro para retomar a conversa.");
+      return;
+    }
+
+    // Texto comum: limpa o campo e mostra na conversa sem esperar o WhatsApp
+    if (!editingMessage && !privateMessage && !isTicketPending()) {
+      const text = inputMessage.trim();
+      const tempId = `sending-${Date.now()}`;
+      const payload = {
+        read: 1,
+        fromMe: true,
+        mediaUrl: "",
+        body: signMessage ? `*${user.name}:*\n${text}` : text,
+        quotedMsg: replyingMessage,
+        isPrivate: "false",
+        mentions: mentions.filter((m) => text.includes(`@${m.name}`)),
+      };
+
+      window.dispatchEvent(new CustomEvent("messageSending", {
+        detail: { id: tempId, ticketId, body: payload.body, quotedMsg: replyingMessage },
+      }));
+      setInputMessage("");
+      setMentions([]);
+      setMentionQuery(null);
+      setShowEmoji(false);
+      setReplyingMessage(null);
+      handleMenuItemClick();
+
+      sendQueue.current = sendQueue.current.then(() =>
+        api.post(`/messages/${ticketId}`, payload).catch((err) => {
+          window.dispatchEvent(new CustomEvent("messageSendFailed", { detail: tempId }));
+          setInputMessage((current) => current || text);
+          toastError(err);
+        })
+      );
       return;
     }
 

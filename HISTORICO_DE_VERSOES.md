@@ -2,6 +2,12 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.17.4
+
+- `fix: envio de texto instantaneo e lista sem piscar`
+
+A mensagem aparece na conversa assim que e enviada, com o relogio ate o WhatsApp confirmar. A recarga automatica da lista nao mostra mais o carregamento.
+
 ## 3.17.3
 
 - `fix: tela "Welcome to nginx" apos atualizar`
