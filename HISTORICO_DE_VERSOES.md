@@ -2,6 +2,12 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.17.6
+
+- `style: lista de atendimentos em tamanho intermediario`
+
+A lista compacta ficou pequena demais: fotos, textos e etiquetas voltam a crescer um pouco.
+
 ## 3.17.5
 
 - `fix: campo de mensagem alto depois de fechar os detalhes do contato`
