@@ -56,6 +56,9 @@ const useStyles = makeStyles((theme) => ({
     position: "relative",
     overflow: "hidden",
     paddingLeft: theme.spacing(3.5)
+    paddingLeft: theme.spacing(3),
+    paddingTop: 3,
+    paddingBottom: 3,
   },
 
   pendingTicket: {
@@ -101,11 +104,11 @@ const useStyles = makeStyles((theme) => ({
     background: "green",
     color: "#FFF",
     marginRight: 4,
-    padding: "2px 8px",
+    padding: "0 6px",
     fontWeight: "bold",
     borderRadius: 999,
-    fontSize: "0.62em",
-    minHeight: 20,
+    fontSize: "0.56em",
+    minHeight: 16,
     boxSizing: "border-box",
   },
   userBadge: {
@@ -114,18 +117,18 @@ const useStyles = makeStyles((theme) => ({
     gap: theme.spacing(0.6),
     backgroundColor: "#111827",
     color: "#FFF",
-    padding: "2px 8px 2px 3px",
+    padding: "0 6px 0 2px",
     fontWeight: "bold",
     borderRadius: 999,
-    fontSize: "0.62em",
+    fontSize: "0.56em",
     whiteSpace: "nowrap",
-    minHeight: 20,
+    minHeight: 16,
     boxSizing: "border-box",
   },
   userBadgeAvatar: {
-    width: 17,
-    height: 17,
-    fontSize: "0.68rem",
+    width: 13,
+    height: 13,
+    fontSize: "0.55rem",
     boxShadow: "0 0 0 1px rgba(255,255,255,0.35)",
   },
   noTicketsTitle: {
@@ -147,19 +150,21 @@ const useStyles = makeStyles((theme) => ({
     justifySelf: "flex-end",
     textAlign: "right",
     position: "relative",
-    top: -30,
+    top: -12,
     marginRight: "1px",
     color: theme.mode === "light" ? "black" : grey[400],
+    fontSize: "0.75rem",
   },
 
   lastMessageTimeUnread: {
     justifySelf: "flex-end",
     textAlign: "right",
     position: "relative",
-    top: -30,
+    top: -12,
     color: "green",
     fontWeight: "bold",
     marginRight: "1px",
+    fontSize: "0.75rem",
   },
 
   closedBadge: {
@@ -173,6 +178,8 @@ const useStyles = makeStyles((theme) => ({
     paddingRight: "0%",
     marginLeft: "5px",
     color: theme.mode === "light" ? "black" : grey[400],
+    fontSize: "0.8rem",
+    lineHeight: 1.35,
   },
 
   contactLastMessageUnread: {
@@ -180,6 +187,8 @@ const useStyles = makeStyles((theme) => ({
     fontWeight: "bold",
     color: theme.mode === "light" ? "black" : grey[400],
     // width: "50%",
+    fontSize: "0.8rem",
+    lineHeight: 1.35,
   },
 
   badgeStyle: {
@@ -198,7 +207,7 @@ const useStyles = makeStyles((theme) => ({
     position: "absolute",
     top: 0,
     left: 0,
-    width: 22,
+    width: 18,
     borderRadius: "0 8px 8px 0",
     display: "flex",
     alignItems: "center",
@@ -209,9 +218,9 @@ const useStyles = makeStyles((theme) => ({
     writingMode: "vertical-rl",
     transform: "rotate(180deg)",
     color: "#fff",
-    fontSize: "0.54rem",
+    fontSize: "0.46rem",
     fontWeight: 800,
-    letterSpacing: "0.04em",
+    letterSpacing: 0,
     textTransform: "uppercase",
     lineHeight: 1,
     maxHeight: "92%",
@@ -694,11 +703,11 @@ const TicketListItemCustom = ({ setTabOpen, ticket, sideBar }) => {
             {sideBarLabel}
           </span>
         </span>
-        <ListItemAvatar style={{ marginLeft: 8, marginRight: 6 }}>
+        <ListItemAvatar style={{ marginLeft: 6, marginRight: 4, minWidth: 40 }}>
           <Avatar
             style={{
-              width: "50px",
-              height: "50px",
+              width: "38px",
+              height: "38px",
               borderRadius: "50%",
             }}
             src={`${ticket?.contact?.urlPicture}`}
@@ -708,6 +717,7 @@ const TicketListItemCustom = ({ setTabOpen, ticket, sideBar }) => {
         </ListItemAvatar>
         <ListItemText
           disableTypography
+          style={{ margin: 0 }}
           primary={
             <span className={classes.contactNameWrapper}>
               <Typography
@@ -728,8 +738,8 @@ const TicketListItemCustom = ({ setTabOpen, ticket, sideBar }) => {
                 &nbsp;
                 {ticket.channel && (
                   <ConnectionIcon
-                    width="20"
-                    height="20"
+                    width="16"
+                    height="16"
                     className={classes.connectionIcon}
                     connectionType={ticket.channel}
                   />
@@ -828,7 +838,7 @@ const TicketListItemCustom = ({ setTabOpen, ticket, sideBar }) => {
                   borderRadius: "50%",
                   right: "1px",
                   fontSize: "0.6rem",
-                  bottom: "-30px",
+                  bottom: "-20px",
                   minWidth: "2em",
                   width: "auto",
                 }}
@@ -864,7 +874,7 @@ const TicketListItemCustom = ({ setTabOpen, ticket, sideBar }) => {
                         borderRadius: "50%",
                         right: "51px",
                         fontSize: "0.6rem",
-                        bottom: "-30px",
+                        bottom: "-20px",
                         minWidth: "2em",
                         width: "auto",
                       }}
@@ -892,7 +902,7 @@ const TicketListItemCustom = ({ setTabOpen, ticket, sideBar }) => {
                       borderRadius: "50%",
                       right: "51px",
                       fontSize: "0.6rem",
-                      bottom: "-30px",
+                      bottom: "-20px",
                       minWidth: "2em",
                       width: "auto",
                     }}
@@ -923,7 +933,7 @@ const TicketListItemCustom = ({ setTabOpen, ticket, sideBar }) => {
                       right: "26px",
                       position: "absolute",
                       fontSize: "0.6rem",
-                      bottom: "-30px",
+                      bottom: "-20px",
                       minWidth: "2em",
                       width: "auto",
                     }}
@@ -952,7 +962,7 @@ const TicketListItemCustom = ({ setTabOpen, ticket, sideBar }) => {
                       borderRadius: "50%",
                       right: "1px",
                       fontSize: "0.6rem",
-                      bottom: "-30px",
+                      bottom: "-20px",
                       minWidth: "2em",
                       width: "auto",
                     }}
@@ -983,7 +993,7 @@ const TicketListItemCustom = ({ setTabOpen, ticket, sideBar }) => {
                         borderRadius: "50%",
                         right: "1px",
                         fontSize: "0.6rem",
-                        bottom: "-30px",
+                        bottom: "-20px",
                         minWidth: "2em",
                         width: "auto",
                       }}
@@ -1012,7 +1022,7 @@ const TicketListItemCustom = ({ setTabOpen, ticket, sideBar }) => {
                       borderRadius: "50%",
                       right: "1px",
                       fontSize: "0.6rem",
-                      bottom: "-30px",
+                      bottom: "-20px",
                       minWidth: "2em",
                       width: "auto",
                     }}

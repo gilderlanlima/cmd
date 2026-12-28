@@ -2,6 +2,15 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.17.1
+
+- `style: lista de atendimentos mais compacta`
+- `fix: envio de imagens e audios falhava por falta do ffmpeg`
+
+Linhas, fotos, etiquetas e cabecalhos de grupo menores, para caber mais conversas na tela.
+
+O envio de prints (PNG) e audios voltou a funcionar: o ffmpeg passa a estar disponivel em /usr/bin no servidor.
+
 ## 3.17.0
 
 - `feat: marcar participantes com @ nos grupos`
