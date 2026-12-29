@@ -87,6 +87,8 @@ type MessageTemplateData = {
 export const index = async (req: Request, res: Response): Promise<Response> => {
   const { ticketId } = req.params;
   const { pageNumber, selectedQueues: queueIdsStringified } = req.query as IndexQuery;
+  // "Espiar": só lê. Não zera as não lidas nem manda a confirmação de leitura ao contato.
+  const spy = String(req.query.spy) === "true";
   const { companyId, profile } = req.user;
   let queues: number[] = [];
 
@@ -110,7 +112,7 @@ export const index = async (req: Request, res: Response): Promise<Response> => {
     user
   });
 
-  if (["whatsapp", "whatsapp_oficial"].includes(ticket.channel) && ticket.whatsappId) {
+  if (!spy && ["whatsapp", "whatsapp_oficial"].includes(ticket.channel) && ticket.whatsappId) {
     SetTicketMessagesAsRead(ticket);
   }
 

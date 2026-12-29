@@ -2,6 +2,12 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.21.0
+
+- `feat: espiar conversa sem marcar como lida`
+
+Olhinho na lista de atendimentos abre a conversa somente para leitura: o contato não vê o azul, o atendimento não é aceito e as não lidas continuam.
+
 ## 3.20.2
 
 - `fix: mensagens simultaneas do mesmo contato nao abrem dois atendimentos`

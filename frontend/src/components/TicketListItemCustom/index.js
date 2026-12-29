@@ -33,6 +33,7 @@ import { isNil } from "lodash";
 import { toast } from "react-toastify";
 import { Done, HighlightOff, SwapHoriz, Add } from "@material-ui/icons";
 import VisibilityIcon from "@material-ui/icons/Visibility"; // Ícone de spy
+import PeekDialog from "../PeekDialog";
 import useCompanySettings from "../../hooks/useSettings/companySettings";
 import NewTicketModal from "../NewTicketModal";
 import { getBackendUrl } from "../../config";
@@ -42,6 +43,7 @@ import {
   ListItemAvatar,
   ListItem,
   ListItemSecondaryAction,
+  IconButton,
   ListItemText,
   Typography,
   Dialog,
@@ -89,6 +91,18 @@ const useStyles = makeStyles((theme) => ({
     fontWeight: 600,
     lineHeight: "20px",
     paddingRight: 64,
+  },
+  peekButton: {
+    padding: 2,
+    marginRight: 4,
+    verticalAlign: "middle",
+    color: theme.palette.text.secondary,
+    "&:hover": { color: theme.palette.primary.main },
+  },
+  timeLine: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "flex-end",
   },
   timeSlot: {
     top: 9,
@@ -315,6 +329,7 @@ const TicketListItemCustom = ({ setTabOpen, ticket, sideBar }) => {
   const classes = useStyles();
   const theme = useTheme();
   const history = useHistory();
+  const [peekOpen, setPeekOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [
     acceptTicketWithouSelectQueueOpen,
@@ -594,12 +609,6 @@ const TicketListItemCustom = ({ setTabOpen, ticket, sideBar }) => {
     }
   };
 
-  // Função para espionar ticket chatbot
-  const handleSpyTicket = () => {
-    handleSelectTicket(ticket);
-    history.push(`/tickets/${ticket.uuid}`);
-  };
-
   // Lógica de permissão para mensagens pending - MOVIDA PARA DEPOIS DE TODAS AS FUNÇÕES
   const shouldBlurMessages = ticket.status === "pending" && user?.allowSeeMessagesInPendingTickets === "disabled";
 
@@ -824,7 +833,22 @@ const TicketListItemCustom = ({ setTabOpen, ticket, sideBar }) => {
         />
         <ListItemSecondaryAction className={classes.timeSlot}>
           {ticket.lastMessage && (
-            <>
+            <span className={classes.timeLine}>
+              {!shouldBlurMessages && (
+                <Tooltip title="Espiar (sem marcar como lida)">
+                  <IconButton
+                    size="small"
+                    className={classes.peekButton}
+                    aria-label="Espiar conversa sem marcar como lida"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setPeekOpen(true);
+                    }}
+                  >
+                    <VisibilityIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+              )}
               <Typography
                 className={
                   Number(ticket.unreadMessages) > 0
@@ -840,46 +864,13 @@ const TicketListItemCustom = ({ setTabOpen, ticket, sideBar }) => {
                   <>{format(parseISO(ticket.lastMessageAt || ticket.updatedAt), "dd/MM/yyyy")}</>
                 )}
               </Typography>
-            </>
+            </span>
           )}
         </ListItemSecondaryAction>
         <ListItemSecondaryAction
           className={ticket.status === "open" || ticket.status === "group" ? classes.rowActions : classes.timeSlot}
           style={ticket.status === "open" || ticket.status === "group" ? undefined : { top: "auto", bottom: 4 }}
         >
-          {/* Para tickets com status chatbot, mostrar apenas o ícone de spy */}
-          {ticket.status === "chatbot" && (
-            <span className={classes.secondaryContentSecond}>
-              <ButtonWithSpinner
-                style={{
-                  backgroundColor: "transparent",
-                  boxShadow: "none",
-                  border: "none",
-                  color: theme.mode === "light" ? "blue" : "#FFF",
-                  padding: "0px",
-                  borderRadius: "50%",
-                  right: "1px",
-                  fontSize: "0.6rem",
-                  bottom: 0,
-                  minWidth: "2em",
-                  width: "auto",
-                }}
-                variant="contained"
-                className={classes.acceptButton}
-                size="small"
-                loading={loading}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleSpyTicket();
-                }}
-              >
-                <Tooltip title="Espiar conversa do chatbot">
-                  <VisibilityIcon />
-                </Tooltip>
-              </ButtonWithSpinner>
-            </span>
-          )}
-
           {/* Para todos os outros status, manter os botões originais */}
           {ticket.status !== "chatbot" && (
             <>
@@ -1067,6 +1058,7 @@ const TicketListItemCustom = ({ setTabOpen, ticket, sideBar }) => {
           )}
         </ListItemSecondaryAction>
       </ListItem>
+      {peekOpen && <PeekDialog ticket={ticket} open={peekOpen} onClose={() => setPeekOpen(false)} />}
 
       {/* Modal de Finalização de Venda */}
       {openFinalizacaoVenda && (
