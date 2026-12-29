@@ -2,6 +2,10 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.20.2
+
+- `fix: mensagens simultaneas do mesmo contato nao abrem dois atendimentos`
+
 ## 3.20.1
 
 - `fix: mensagens voltam a chegar quando o WhatsApp envia status`

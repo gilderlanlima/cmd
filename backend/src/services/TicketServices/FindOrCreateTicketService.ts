@@ -1,4 +1,5 @@
 import { Op } from "sequelize";
+import { Mutex } from "async-mutex";
 import { sub } from "date-fns";
 
 import Contact from "../../models/Contact";
@@ -13,7 +14,7 @@ import ContactWallet from "../../models/ContactWallet";
 import ShowContactService from "../ContactServices/ShowContactService";
 import logger from "../../utils/logger";
 
-const FindOrCreateTicketService = async (
+const findOrCreateTicket = async (
   contact: Contact,
   whatsapp: Whatsapp,
   unreadMessages: number,
@@ -291,6 +292,25 @@ const FindOrCreateTicketService = async (
 
   console.log(`[RDS-TICKET] Ticket final: ID=${ticket.id}, status=${ticket.status}, contactId=${ticket.contactId}`);
   return ticket;
+};
+
+// Duas mensagens do mesmo contato chegando juntas abriam dois atendimentos:
+// cada uma procurava antes de a outra terminar de criar.
+const locks = new Map<string, Mutex>();
+
+const FindOrCreateTicketService = (
+  ...args: Parameters<typeof findOrCreateTicket>
+): Promise<Ticket> => {
+  const [contact, whatsapp, , companyId, , , groupContact] = args;
+  const key = `${companyId}:${whatsapp.id}:${(groupContact || contact).id}`;
+
+  let lock = locks.get(key);
+  if (!lock) {
+    lock = new Mutex();
+    locks.set(key, lock);
+  }
+
+  return lock.runExclusive(() => findOrCreateTicket(...args));
 };
 
 export default FindOrCreateTicketService;
