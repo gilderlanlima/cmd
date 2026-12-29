@@ -312,6 +312,29 @@ export const initWASocket = async (whatsapp: Whatsapp): Promise<Session> => {
 
         wsocket.id = whatsapp.id;
 
+        // O WhatsApp envia <status> como um tipo próprio, que esta versão da biblioteca
+        // não trata. Sem a confirmação, o servidor derruba a conexão (Stream Errored)
+        // e deixa de entregar as mensagens.
+        wsocket.ws.on("CB:status", async (node: any) => {
+          const { id, from, type, participant } = node.attrs || {};
+          if (!id || !from) return;
+          try {
+            await (wsocket as any).sendNode({
+              tag: "ack",
+              attrs: {
+                id,
+                to: from,
+                class: "status",
+                ...(type ? { type } : {}),
+                ...(participant ? { participant } : {})
+              }
+            });
+            logger.info(`[WBOT] status confirmado (${name})`);
+          } catch (error) {
+            logger.warn(`[WBOT] falha ao confirmar status (${name}): ${error.message}`);
+          }
+        });
+
         wsocket.store = (msg: proto.IWebMessageInfo): void => {
           if (!msg.key.fromMe) return;
 

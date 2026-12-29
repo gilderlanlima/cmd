@@ -2,6 +2,12 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.20.1
+
+- `fix: mensagens voltam a chegar quando o WhatsApp envia status`
+
+A conexao caia a cada 50 minutos com "Stream Errored (ack)" porque os pacotes de status nao eram confirmados, e as mensagens recebidas ficavam paradas na fila do WhatsApp.
+
 ## 3.20.0
 
 - `feat: novo dashboard de atendimento`
