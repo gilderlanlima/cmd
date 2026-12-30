@@ -3870,18 +3870,9 @@ const handleMessage = async (
 
     const contact = await verifyContact(msgContact, wbot, companyId);
 
-    let unreadMessages = 0;
-
-    if (msg.key.fromMe) {
-      await cacheLayer.set(`contacts:${contact.id}:unreads`, "0");
-    } else {
-      const unreads = await cacheLayer.get(`contacts:${contact.id}:unreads`);
-      unreadMessages = +unreads + 1;
-      await cacheLayer.set(
-        `contacts:${contact.id}:unreads`,
-        `${unreadMessages}`
-      );
-    }
+    // Quanto ESTA mensagem acrescenta: quem soma é o FindOrCreateTicketService. Mandar o total acumulado
+    // somava de novo a cada mensagem (1, 3, 6, 10... 36 não lidas com 8 mensagens).
+    const unreadMessages = msg.key.fromMe ? 0 : 1;
 
     const settings = await CompaniesSettings.findOne({
       where: { companyId }
@@ -3925,6 +3916,11 @@ const handleMessage = async (
       );
       return result;
     });
+
+    // Respondeu pelo celular: o atendimento foi lido (nos pendentes não, para saudação automática não zerar)
+    if (msg.key.fromMe && !isImported && ["open", "group"].includes(ticket.status) && ticket.unreadMessages > 0) {
+      await ticket.update({ unreadMessages: 0 });
+    }
 
     const ticketTraking = await FindOrCreateATicketTrakingService({
       ticketId: ticket.id,

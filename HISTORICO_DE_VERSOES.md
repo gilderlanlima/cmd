@@ -2,6 +2,12 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.21.1
+
+- `fix: contador de mensagens não lidas mostra a quantidade certa`
+
+A cada mensagem o total acumulado era somado de novo, e o número crescia muito além das mensagens recebidas.
+
 ## 3.21.0
 
 - `feat: espiar conversa sem marcar como lida`
