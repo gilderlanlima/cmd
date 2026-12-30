@@ -47,7 +47,8 @@ import {
   Timer,
   WhatsApp,
   Info,
-  AccountTree
+  AccountTree,
+  AttachMoney
 } from "@material-ui/icons";
 
 import {
@@ -75,6 +76,7 @@ import RecordingTimer from "./RecordingTimer";
 import useQuickMessages from "../../hooks/useQuickMessages";
 import { isString, isEmpty } from "lodash";
 import ContactSendModal from "../ContactSendModal";
+import PixKeyModal from "../PixKeyModal";
 import CameraModal from "../CameraModal";
 import axios from "axios";
 
@@ -566,6 +568,7 @@ const MessageInput = ({
     useState(false);
   const [senVcardModalOpen, setSenVcardModalOpen] = useState(false);
   const [showModalMedias, setShowModalMedias] = useState(false);
+  const [pixModalOpen, setPixModalOpen] = useState(false);
   const [showSchedules, setShowSchedules] = useState(false);
   const [useWhatsappOfficial, setUseWhatsappOfficial] = useState(false);
   const { list: listQuickMessages } = useQuickMessages();
@@ -2100,6 +2103,13 @@ const MessageInput = ({
             onCapture={handleCapture}
           />
         )}
+        {pixModalOpen && (
+          <PixKeyModal
+            open={pixModalOpen}
+            ticketId={ticketId}
+            onClose={() => setPixModalOpen(false)}
+          />
+        )}
         {senVcardModalOpen && (
           <ContactSendModal
             modalOpen={senVcardModalOpen}
@@ -2241,6 +2251,19 @@ const MessageInput = ({
                       Documento
                     </label>
                   </MenuItem>
+                  {ticketChannel === "whatsapp" && (
+                    <MenuItem
+                      onClick={() => {
+                        handleMenuItemClick();
+                        setPixModalOpen(true);
+                      }}
+                    >
+                      <Fab className={classes.invertedFabMenuMeet}>
+                        <AttachMoney />
+                      </Fab>
+                      Chave Pix
+                    </MenuItem>
+                  )}
                   <MenuItem onClick={handleSendContactModalOpen}>
                     <Fab className={classes.invertedFabMenuCont}>
                       <Person />
@@ -2462,6 +2485,19 @@ const MessageInput = ({
                       <span style={{ marginLeft: 8 }}>Documento</span>
                     </label>
                   </MenuItem>
+                  {ticketChannel === "whatsapp" && (
+                    <MenuItem
+                      onClick={() => {
+                        handleMenuItemClick();
+                        setPixModalOpen(true);
+                      }}
+                    >
+                      <Fab className={classes.invertedFabMenuMeet} disabled={disableOption()}>
+                        <AttachMoney />
+                      </Fab>
+                      Chave Pix
+                    </MenuItem>
+                  )}
                   <MenuItem onClick={() => {
                     handleSendContactModalOpen();
                     handleMenuItemClick();

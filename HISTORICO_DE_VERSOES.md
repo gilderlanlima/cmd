@@ -2,6 +2,12 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.22.0
+
+- `feat: enviar chave Pix na conversa`
+
+Botão Chave Pix no menu "+" envia o mesmo cartão do WhatsApp Business. O administrador cadastra a chave uma vez.
+
 ## 3.21.1
 
 - `fix: contador de mensagens não lidas mostra a quantidade certa`

@@ -4,6 +4,7 @@ import isAuth from "../middleware/isAuth";
 import uploadConfig from "../config/upload";
 
 import * as MessageController from "../controllers/MessageController";
+import * as PixController from "../controllers/PixController";
 
 const messageRoutes = Router();
 
@@ -21,5 +22,9 @@ messageRoutes.post("/messages/edit/:messageId", isAuth, MessageController.edit);
 
 messageRoutes.get("/messages-allMe", isAuth, MessageController.allMe);
 messageRoutes.post('/message/forward', isAuth, MessageController.forwardMessage)
+
+messageRoutes.get("/pix-key", isAuth, PixController.show);
+messageRoutes.put("/pix-key", isAuth, PixController.update);
+messageRoutes.post("/messages-pix/:ticketId", isAuth, PixController.send);
 
 export default messageRoutes;

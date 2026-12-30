@@ -1,4 +1,5 @@
 import { namesInBody } from "../../helpers/GroupMentions";
+import { getPixBody } from "../../helpers/PixMessage";
 import path, { join } from "path";
 import { readFile } from "fs";
 import fs from "fs";
@@ -289,6 +290,9 @@ export const getBodyMessage = (msg: proto.IWebMessageInfo): string | null => {
     let type = getTypeMessage(msg);
 
     if (type === undefined) console.log(JSON.stringify(msg));
+
+    const pixBody = getPixBody(msg.message);
+    if (pixBody) return pixBody;
 
     const types = {
       conversation: msg.message?.conversation,
