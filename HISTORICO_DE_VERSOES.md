@@ -2,6 +2,12 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.24.0
+
+- `feat: alerta de urgente, busca nas conversas e catalogo no chat`
+
+Marca URGENTE quando o cliente mostra pressa ou reclama. Tela para buscar palavras em todas as conversas, respeitando o que cada atendente pode ver. Catálogo de produtos com foto e preço, enviado pelo menu "+" da conversa.
+
 ## 3.23.0
 
 - `feat: tela Midia, limite de armazenamento por empresa e midia de grupos sob demanda`

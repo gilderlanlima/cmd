@@ -755,6 +755,14 @@ const TicketListItemCustom = ({ setTabOpen, ticket, sideBar }) => {
                 variant="body2"
                 className={classes.contactName}
               >
+                {ticket.urgentAt && ticket.status !== "closed" && (
+                  <span
+                    title="Cliente com pressa ou reclamando"
+                    style={{ background: "#dc2626", color: "#fff", borderRadius: 4, padding: "0 5px", marginRight: 4, fontSize: 10, fontWeight: 700 }}
+                  >
+                    URGENTE
+                  </span>
+                )}
                 {ticket.isGroup && ticket.channel === "whatsapp" && (
                   <GroupIcon
                     fontSize="small"

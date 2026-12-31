@@ -39,6 +39,9 @@ class Ticket extends Model<Ticket> {
   status: string;
 
   @Column
+  urgentAt: Date;
+
+  @Column
   unreadMessages: number;
 
   @Column

@@ -948,6 +948,9 @@ const MainListItems = ({ collapsed, drawerClose }) => {
               )}
             />
 
+            <ListItemLink to="/busca" primary="Buscar nas conversas" icon={<AttachFile />} tooltip={collapsed} />
+            <ListItemLink to="/catalogo" primary="Catálogo" icon={<AttachFile />} tooltip={collapsed} />
+
             {user.profile === "admin" && (
               <ListItemLink
                 to="/midia"

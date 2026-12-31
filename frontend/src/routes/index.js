@@ -45,6 +45,8 @@ import RelatorioVendas from "../pages/RelatorioVendas";
 import QueueIntegration from "../pages/QueueIntegration";
 import Files from "../pages/Files/";
 import Media from "../pages/Media";
+import SearchMessages from "../pages/SearchMessages";
+import Catalog from "../pages/Catalog";
 import ToDoList from "../pages/ToDoList/";
 import Kanban from "../pages/Kanban";
 import TagsKanban from "../pages/TagsKanban";
@@ -198,6 +200,8 @@ const RoutesContent = () => {
                 <Route exact path="/chats/:id?" component={Chat} isPrivate />
                 <Route exact path="/files" component={Files} isPrivate />
                 <Route exact path="/midia" component={Media} isPrivate />
+                <Route exact path="/busca" component={SearchMessages} isPrivate />
+                <Route exact path="/catalogo" component={Catalog} isPrivate />
                 <Route
                   exact
                   path="/moments"

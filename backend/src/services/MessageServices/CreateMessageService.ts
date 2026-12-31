@@ -8,6 +8,7 @@ import User from "../../models/User";
 import Whatsapp from "../../models/Whatsapp";
 import NotifyOnCallSettingsService from "../OnCallServices/NotifyOnCallSettingsService";
 import logger from "../../utils/logger";
+import isUrgentText from "../../helpers/isUrgentText";
 
 export interface MessageData {
   wid: string;
@@ -138,6 +139,15 @@ const CreateMessageService = async ({
 
   if (!message) {
     throw new Error("ERR_CREATING_MESSAGE");
+  }
+
+  // Pressa ou reclamação do cliente marca o atendimento; a resposta de quem atende tira a marca.
+  if (!messageData?.ticketImported && !message.ticket.isGroup) {
+    if (!correctedMessageData.fromMe && isUrgentText(correctedMessageData.body)) {
+      await message.ticket.update({ urgentAt: new Date() });
+    } else if (correctedMessageData.fromMe && !message.isPrivate && message.ticket.userId && message.ticket.urgentAt) {
+      await message.ticket.update({ urgentAt: null });
+    }
   }
 
   const io = getIO();
