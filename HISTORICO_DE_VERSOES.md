@@ -2,6 +2,12 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.25.0
+
+- `feat: disparo para todos os contatos, sem criar lista`
+
+Em Novo disparo, o campo Lista de Contato ganhou a opção "Todos os contatos": envia para todos os contatos ativos de WhatsApp, sem os grupos.
+
 ## 3.24.0
 
 - `feat: alerta de urgente, busca nas conversas e catalogo no chat`

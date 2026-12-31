@@ -22,6 +22,7 @@ import path from "path";
 import User from "./models/User";
 import Company from "./models/Company";
 import Contact from "./models/Contact";
+import { destinatariosSemLista } from "./services/CampaignService/destinatariosSemLista";
 import Queue from "./models/Queue";
 import { ClosedAllOpenTickets } from "./services/WbotServices/wbotClosedTickets";
 import Ticket from "./models/Ticket";
@@ -42,7 +43,6 @@ import CreateLogTicketService from "./services/TicketServices/CreateLogTicketSer
 import formatBody from "./helpers/Mustache";
 import TicketTag from "./models/TicketTag";
 import Tag from "./models/Tag";
-import ContactTag from "./models/ContactTag";
 import Plan from "./models/Plan";
 import { getWbot } from "./libs/wbot";
 import { initializeBirthdayJobs } from "./jobs/BirthdayJob";
@@ -776,77 +776,8 @@ async function getCampaign(id) {
 
   // Se a campanha usa tagListId em vez de contactListId, buscar contatos por tag
   if (campaign.tagListId && !campaign.contactListId) {
-    logger.info(`[TAG-DEBUG] Buscando contatos por tagId: ${campaign.tagListId} para campanha: ${id}, companyId: ${campaign.companyId}`);
-
-    // Primeiro, vamos verificar quais contatos realmente têm essa tag
-    const contactTags = await ContactTag.findAll({
-      where: { tagId: campaign.tagListId },
-      attributes: ["contactId", "tagId"],
-      include: [
-        {
-          model: Contact,
-          as: "contact",
-          attributes: ["id", "name", "number", "companyId", "active"]
-        }
-      ]
-    });
-
-    logger.info(`[TAG-DEBUG] ContactTags encontrados para tagId ${campaign.tagListId}:`, contactTags.map(ct => ({
-      contactId: ct.contactId,
-      tagId: ct.tagId,
-      contactName: ct.contact?.name,
-      contactNumber: ct.contact?.number,
-      contactCompanyId: ct.contact?.companyId,
-      contactActive: ct.contact?.active
-    })));
-
-    // Buscar contatos usando uma abordagem mais robusta
-    const contactIds = await ContactTag.findAll({
-      where: { tagId: campaign.tagListId },
-      attributes: ["contactId"]
-    });
-
-    const contactIdList = contactIds.map(ct => ct.contactId);
-    logger.info(`[TAG-DEBUG] ContactIds encontrados para tagId ${campaign.tagListId}:`, contactIdList);
-
-    const contacts = await Contact.findAll({
-      attributes: [
-        "id",
-        "name",
-        "number",
-        "email",
-        "isGroup"
-      ],
-      where: {
-        id: { [Op.in]: contactIdList },
-        companyId: campaign.companyId,
-        active: true // Apenas contatos ativos
-      }
-    });
-
-    logger.info(`[TAG-DEBUG] Contatos encontrados via Contact.findAll:`, contacts.map(c => ({
-      id: c.id,
-      name: c.name,
-      number: c.number,
-      companyId: c.companyId
-    })));
-
-    // Verificação adicional: confirmar que os contatos realmente têm a tag correta
-    for (const contact of contacts) {
-      const contactTags = await ContactTag.findAll({
-        where: { contactId: contact.id },
-        attributes: ["tagId"]
-      });
-
-      const tagIds = contactTags.map(ct => ct.tagId);
-      logger.info(`[TAG-DEBUG] Contato ${contact.id} (${contact.name}) tem as tags:`, tagIds);
-
-      if (!tagIds.includes(Number(campaign.tagListId))) {
-        logger.error(`[TAG-DEBUG] ERRO: Contato ${contact.id} (${contact.name}) não deveria estar na tag ${campaign.tagListId}!`);
-      }
-    }
-
-    logger.info(`[TAG-DEBUG] Total de ${contacts.length} contatos encontrados para tag ${campaign.tagListId}`);
+    const contacts = await destinatariosSemLista(campaign);
+    logger.info(`[CAMPAIGN] Campanha ${id} sem lista: ${contacts.length} contatos`);
 
     // Estruturar os dados no mesmo formato que ContactListItem para compatibilidade
     const formattedContacts = contacts.map(contact => ({
@@ -862,6 +793,7 @@ async function getCampaign(id) {
     // Usando any para contornar a tipagem rígida do Sequelize
     (campaign as any).contactList = {
       id: null,
+      companyId: campaign.companyId,
       name: `Tag ${campaign.tagListId}`,
       contacts: formattedContacts
     };

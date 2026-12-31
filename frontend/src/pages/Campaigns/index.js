@@ -573,6 +573,8 @@ const Campaigns = ({ variant = "campaigns" }) => {
                         <TableCell align="center">
                           {campaign.contactListId
                             ? campaign.contactList?.name || "Lista removida"
+                            : campaign.tagListId === "TODOS"
+                            ? "Todos os contatos"
                             : campaign.tagListId && campaign.tagListId !== "Nenhuma"
                             ? `Tag: ${campaign.tagListId}`
                             : "Não definida"}

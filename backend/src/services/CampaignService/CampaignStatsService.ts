@@ -1,9 +1,9 @@
 import CampaignShipping from "../../models/CampaignShipping";
 import Campaign from "../../models/Campaign";
-import ContactTag from "../../models/ContactTag";
 import Contact from "../../models/Contact";
 import ContactListItem from "../../models/ContactListItem";
 import { Op } from "sequelize";
+import { destinatariosSemLista } from "./destinatariosSemLista";
 
 interface CampaignStats {
   totalMessages: number;
@@ -34,25 +34,7 @@ const CampaignStatsService = async (campaignId: string | number): Promise<Campai
     if (campaign.tagListId && !campaign.contactListId) {
       console.log(`[CAMPAIGN-STATS] Campanha ${campaignId} é por TAG (tagListId: ${campaign.tagListId})`);
       
-      // Contar contatos únicos da tag
-      const contactTags = await ContactTag.findAll({
-        where: { tagId: campaign.tagListId },
-        attributes: ["contactId"],
-        include: [
-          {
-            model: Contact,
-            as: "contact",
-            where: {
-              companyId: campaign.companyId,
-              active: true
-            },
-            attributes: ["id", "number"]
-          }
-        ],
-        group: ["ContactTag.contactId", "contact.id", "contact.number"]
-      });
-
-      totalContacts = contactTags.length;
+      totalContacts = (await destinatariosSemLista(campaign)).length;
       uniqueNumbers = totalContacts;
       
       console.log(`[CAMPAIGN-STATS] Total de contatos na tag: ${totalContacts}`);

@@ -1,10 +1,10 @@
 import CampaignShipping from "../../models/CampaignShipping";
 import ContactListItem from "../../models/ContactListItem";
 import Campaign from "../../models/Campaign";
-import ContactTag from "../../models/ContactTag";
 import Contact from "../../models/Contact";
 import AppError from "../../errors/AppError";
 import { Op } from "sequelize";
+import { destinatariosSemLista } from "./destinatariosSemLista";
 
 interface ShippingParams {
   campaignId: string | number;
@@ -94,35 +94,18 @@ const ShippingService = async (params: ShippingParams): Promise<ShippingResponse
 
       console.log(`[SHIPPING-SERVICE] Registros CampaignShipping existentes: ${existingCount}`);
 
-      // 2. Buscar todos os contatos da tag
-      const contactTags = await ContactTag.findAll({
-        where: { tagId: campaign.tagListId },
-        attributes: ["contactId"],
-        include: [
-          {
-            model: Contact,
-            as: "contact",
-            where: {
-              companyId: campaign.companyId,
-              active: true
-            },
-            attributes: ["id", "name", "number", "email"]
-          }
-        ],
-        group: ["ContactTag.contactId", "contact.id", "contact.name", "contact.number", "contact.email"]
-      });
-
-      console.log(`[SHIPPING-SERVICE] Total de contatos na tag: ${contactTags.length}`);
+      // 2. Buscar os destinatários (tag ou todos os contatos)
+      const contatos = await destinatariosSemLista(campaign);
 
       // 3. Criar registros virtuais para contatos pendentes
       const existingNumbers = new Set(existingShipping.map(s => s.number));
-      const pendingContacts = contactTags
-        .filter(ct => !existingNumbers.has(ct.contact.number))
-        .map(ct => ({
-          id: null, // ID virtual negativo para contatos pendentes
+      const pendingContacts = contatos
+        .filter(contato => !existingNumbers.has(contato.number))
+        .map(contato => ({
+          id: null, // ID virtual para contatos pendentes
           campaignId: campaignId,
-          contactId: ct.contact.id,
-          number: ct.contact.number,
+          contactId: contato.id,
+          number: contato.number,
           message: "Aguardando processamento...",
           deliveredAt: null,
           confirmationRequestedAt: null,
@@ -131,10 +114,10 @@ const ShippingService = async (params: ShippingParams): Promise<ShippingResponse
           createdAt: new Date(),
           updatedAt: new Date(),
           contact: {
-            id: ct.contact.id,
-            name: ct.contact.name,
-            number: ct.contact.number,
-            email: ct.contact.email
+            id: contato.id,
+            name: contato.name,
+            number: contato.number,
+            email: contato.email
           }
         }));
 

@@ -386,6 +386,10 @@ const CampaignModal = ({
             }
           });
 
+          if (prevCampaignData.tagListId === "TODOS") {
+            prevCampaignData.contactListId = "todos";
+          }
+
           return prevCampaignData;
         });
       });
@@ -441,6 +445,14 @@ const handleSaveCampaign = async (values) => {
         dataValues[key] = value === "" ? null : value;
       }
     });
+
+    // "Todos os contatos" é gravado sem lista, no mesmo caminho das tags.
+    if (values.contactListId === "todos") {
+      dataValues.contactListId = null;
+      dataValues.tagListId = "TODOS";
+    } else if (values.contactListId && values.tagListId === "TODOS") {
+      dataValues.tagListId = null;
+    }
 
     // Garantir que campos não recorrentes sejam null quando isRecurring é false
     if (!values.isRecurring) {
@@ -669,6 +681,7 @@ const handleSaveCampaign = async (values) => {
                         disabled={!campaignEditable}
                       >
                         <MenuItem value="">Nenhuma</MenuItem>
+                        <MenuItem value="todos">Todos os contatos</MenuItem>
                         {contactLists &&
                           contactLists.map((contactList) => (
                             <MenuItem key={contactList.id} value={contactList.id}>

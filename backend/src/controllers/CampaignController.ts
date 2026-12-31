@@ -16,13 +16,13 @@ import CampaignStatsService from "../services/CampaignService/CampaignStatsServi
 
 import Campaign from "../models/Campaign";
 
-import ContactTag from "../models/ContactTag";
 import Ticket from "../models/Ticket";
 import Contact from "../models/Contact";
 import ContactList from "../models/ContactList";
 import ContactListItem from "../models/ContactListItem";
 
 import AppError from "../errors/AppError";
+import { destinatariosSemLista } from "../services/CampaignService/destinatariosSemLista";
 import { CancelService } from "../services/CampaignService/CancelService";
 import { RestartService } from "../services/CampaignService/RestartService";
 import RecurrenceService from "../services/CampaignService/RecurrenceService";
@@ -248,16 +248,7 @@ export const store = async (req: Request, res: Response): Promise<Response> => {
       });
       console.log(`[Campaign Store] Campanha por lista - Total de contatos: ${totalContacts}`);
     } else if (campaign.tagListId) {
-      // Buscar total de contatos na tag
-      totalContacts = await ContactTag.count({
-        where: { tagId: campaign.tagListId },
-        include: [{
-          model: Contact,
-          as: "contact",
-          where: { companyId: campaign.companyId, active: true },
-          required: true
-        }]
-      });
+      totalContacts = (await destinatariosSemLista(campaign)).length;
       console.log(`[Campaign Store] Campanha por tag - Total de contatos: ${totalContacts}`);
     }
 

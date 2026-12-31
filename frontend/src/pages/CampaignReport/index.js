@@ -762,8 +762,8 @@ const CampaignReport = () => {
                       <ListAltIcon />
                     </Avatar>
                   }
-                  title="Tag Utilizada"
-                  subheader={`ID: ${campaign.tagListId}`}
+                  title={campaign.tagListId === "TODOS" ? "Destinatários" : "Tag Utilizada"}
+                  subheader={campaign.tagListId === "TODOS" ? "Todos os contatos" : `ID: ${campaign.tagListId}`}
                 />
               </Card>
             </Grid>
