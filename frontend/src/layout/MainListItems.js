@@ -948,6 +948,15 @@ const MainListItems = ({ collapsed, drawerClose }) => {
               )}
             />
 
+            {user.profile === "admin" && (
+              <ListItemLink
+                to="/midia"
+                primary="Mídia"
+                icon={<AttachFile />}
+                tooltip={collapsed}
+              />
+            )}
+
 
             {showIntegrations && (
               <Can

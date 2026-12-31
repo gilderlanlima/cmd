@@ -38,6 +38,7 @@ import api from "../services/api";
 import MainListItems from "./MainListItems";
 import NotificationsPopOver from "../components/NotificationsPopOver";
 import NotificationsVolume from "../components/NotificationsVolume";
+import StorageIndicator from "../components/StorageIndicator";
 import UserModal from "../components/UserModal";
 import { AuthContext } from "../context/Auth/AuthContext";
 import BackdropLoading from "../components/BackdropLoading";
@@ -945,6 +946,8 @@ const LoggedInLayout = ({ children, themeToggle, hideMenu = false }) => {
                   <Brightness4Icon style={{ color: "white" }} />
                 )}
               </IconButton>
+
+              {user.id && <StorageIndicator canManage={user.profile === "admin"} />}
 
               <NotificationsVolume setVolume={setVolume} volume={volume} />
 

@@ -79,6 +79,10 @@ class Company extends Model<Company> {
   @UpdatedAt
   updatedAt: Date;
 
+  @Default(1024)
+  @Column
+  storageLimitMb: number;
+
   @Column
   folderSize: string;
 

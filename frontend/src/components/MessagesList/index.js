@@ -743,7 +743,22 @@ const MessagesList = ({
     return segments[segments.length - 1];
   };
 
+  const downloadPendingMedia = async (message) => {
+    try {
+      await api.post(`/messages/${message.id}/download-media`);
+    } catch (err) {
+      toastError(err);
+    }
+  };
+
   const checkMessageMedia = (message) => {
+    if (message.mediaType === "mediaPendente") {
+      return (
+        <Button startIcon={<GetApp />} variant="outlined" size="small" onClick={() => downloadPendingMedia(message)}>
+          Baixar mídia do grupo
+        </Button>
+      );
+    }
     const isAudioMessage = (message) => {
       if (message.mediaType === "audio") {
         console.log("🎵 Detectado como áudio pelo mediaType:", message.mediaType);
@@ -1381,7 +1396,7 @@ const MessagesList = ({
                   </div>
                 )}
 
-                {(message.mediaUrl || message.mediaType === "locationMessage" || message.mediaType === "contactMessage" || message.mediaType === "template" || message.mediaType === "adMetaPreview"
+                {(message.mediaUrl || message.mediaType === "mediaPendente" || message.mediaType === "locationMessage" || message.mediaType === "contactMessage" || message.mediaType === "template" || message.mediaType === "adMetaPreview"
                 ) && checkMessageMedia(message)}
 
                 <div className={clsx(classes.textContentItem, {
@@ -1477,7 +1492,7 @@ const MessagesList = ({
                     </span>
                   </div>
                 )}
-                {(message.mediaUrl || message.mediaType === "locationMessage" || message.mediaType === "contactMessage" || message.mediaType === "template"
+                {(message.mediaUrl || message.mediaType === "mediaPendente" || message.mediaType === "locationMessage" || message.mediaType === "contactMessage" || message.mediaType === "template"
                 ) && checkMessageMedia(message)}
                 <div
                   className={clsx(classes.textContentItem, {

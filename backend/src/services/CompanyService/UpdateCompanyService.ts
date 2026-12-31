@@ -13,6 +13,7 @@ interface CompanyData {
   campaignsEnabled?: boolean;
   dueDate?: string;
   recurrence?: string;
+  storageLimitMb?: number;
   document?: string;
   paymentMethod?: string;
   password?: string;
@@ -36,7 +37,8 @@ const UpdateCompanyService = async (
     document,
     paymentMethod,
     password,
-    generateInvoice
+    generateInvoice,
+    storageLimitMb
   } = companyData;
 
   if (!company) {
@@ -77,7 +79,8 @@ const UpdateCompanyService = async (
     recurrence,
     document,
     paymentMethod,
-    generateInvoice
+    generateInvoice,
+    ...(Number(storageLimitMb) > 0 ? { storageLimitMb: Math.round(Number(storageLimitMb)) } : {})
   });
 
   if (companyData.campaignsEnabled !== undefined) {

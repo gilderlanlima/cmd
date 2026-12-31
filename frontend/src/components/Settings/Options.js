@@ -162,6 +162,7 @@ export default function Options(props) {
   const [loadingCloseTicketOnTransfer, setLoadingCloseTicketOnTransfer] = useState(false)
 
   // Status do ticket ao transferir com usuário
+  const [downloadGroupMedia, setDownloadGroupMedia] = useState("enabled")
   const [ticketSideBar, setTicketSideBar] = useState("connection")
   const [loadingTicketSideBar, setLoadingTicketSideBar] = useState(false)
 
@@ -284,6 +285,7 @@ const [loadingCopyContactPrefix, setLoadingCopyContactPrefix] = useState(false);
       if (key === "DirectTicketsToWallets") setDirectTicketsToWallets(value);
       if (key === "closeTicketOnTransfer") setCloseTicketOnTransfer(value);
       if (key === "transferredTicketStatus") setTransferredTicketStatus(value);
+      if (key === "downloadGroupMedia") setDownloadGroupMedia(value || "enabled");
       if (key === "ticketSideBar") setTicketSideBar(value || "connection");
       if (key === "transferMessage") setTransferMessage(value);
       if (key === "greetingAcceptedMessage") setGreetingAcceptedMessage(value);
@@ -653,6 +655,14 @@ async function handleCopyContactPrefix(value) {
       data: value,
     });
     setLoadingCloseTicketOnTransfer(false);
+  }
+
+  async function handleDownloadGroupMedia(value) {
+    setDownloadGroupMedia(value);
+    await update({
+      column: "downloadGroupMedia",
+      data: value,
+    });
   }
 
   async function handleTicketSideBar(value) {
@@ -1101,6 +1111,21 @@ async function handleCopyContactPrefix(value) {
             <FormHelperText>
               {loadingCloseTicketOnTransfer && i18n.t("settings.settings.options.updating")}
             </FormHelperText>
+          </FormControl>
+        </Grid>
+
+        <Grid xs={12} sm={6} md={4} item>
+          <FormControl className={classes.selectContainer}>
+            <InputLabel id="downloadGroupMedia-label">Baixar mídias de grupos</InputLabel>
+            <Select
+              labelId="downloadGroupMedia-label"
+              value={downloadGroupMedia}
+              onChange={(e) => handleDownloadGroupMedia(e.target.value)}
+            >
+              <MenuItem value={"enabled"}>Baixar automaticamente</MenuItem>
+              <MenuItem value={"disabled"}>Só quando eu clicar</MenuItem>
+            </Select>
+            <FormHelperText>Imagens, vídeos e áudios recebidos em grupos.</FormHelperText>
           </FormControl>
         </Grid>
 

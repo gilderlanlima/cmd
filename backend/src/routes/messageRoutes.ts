@@ -1,3 +1,4 @@
+import { DownloadPendingMedia } from "../services/WbotServices/pendingMedia";
 import { Router } from "express";
 import multer from "multer";
 import isAuth from "../middleware/isAuth";
@@ -26,5 +27,10 @@ messageRoutes.post('/message/forward', isAuth, MessageController.forwardMessage)
 messageRoutes.get("/pix-key", isAuth, PixController.show);
 messageRoutes.put("/pix-key", isAuth, PixController.update);
 messageRoutes.post("/messages-pix/:ticketId", isAuth, PixController.send);
+
+messageRoutes.post("/messages/:messageId/download-media", isAuth, async (req, res) => {
+  await DownloadPendingMedia(req.params.messageId, req.user.companyId);
+  return res.status(200).json({ ok: true });
+});
 
 export default messageRoutes;

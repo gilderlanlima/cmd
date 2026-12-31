@@ -324,7 +324,9 @@ export const update = async (
   } else if (String(companyData?.id) !== id || String(companyId) !== id) {
     return res.status(400).json({ error: "Você não possui permissão para acessar este recurso!" });
   } else {
-    const company = await UpdateCompanyService({ id, ...companyData });
+    // Só o super administrador muda o limite de armazenamento.
+    const { storageLimitMb, ...allowed } = companyData as any;
+    const company = await UpdateCompanyService({ id, ...allowed });
     
     // Invalidar cache da empresa atualizada
     invalidateCompanyCache(parseInt(id));

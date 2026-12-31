@@ -51,6 +51,7 @@ import callRoutes from "./callRoutes";
 import companyKanbanRoutes from "./companyKanbanRoutes";
 import onCallSettingRoutes from "./onCallSettingRoutes";
 import systemUpdateRoutes from "./systemUpdateRoutes";
+import storageRoutes from "./storageRoutes";
 import partnerRoutes from "./partnerRoutes";
 import { webchatAdminRoutes } from "./webchatRoutes";
 import floupApp from "../plugins/floup";
@@ -115,6 +116,7 @@ routes.use("/call", callRoutes);
 routes.use(companyKanbanRoutes);
 routes.use(onCallSettingRoutes);
 routes.use(systemUpdateRoutes);
+routes.use(storageRoutes);
 
 // Plugins
 routes.use(floupApp);

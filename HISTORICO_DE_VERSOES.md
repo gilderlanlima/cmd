@@ -2,6 +2,12 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.23.0
+
+- `feat: tela Midia, limite de armazenamento por empresa e midia de grupos sob demanda`
+
+Nova tela Mídia para o administrador ver, baixar e apagar os arquivos. Cada empresa tem um limite (1 GB por padrão), com a barra de uso no menu superior. Opção de não baixar sozinho as mídias de grupos. Correção de segurança nas configurações da empresa.
+
 ## 3.22.0
 
 - `feat: enviar chave Pix na conversa`

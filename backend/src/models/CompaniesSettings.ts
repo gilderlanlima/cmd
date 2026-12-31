@@ -133,6 +133,13 @@ class CompaniesSettings extends Model<CompaniesSettings> {
   @Column
   ticketSideBar: string;
 
+  @Default("enabled")
+  @Column
+  downloadGroupMedia: string;
+
+  @Column
+  transferredTicketStatus: string;
+
   @Column
   motivosFinalizacao: string; // JSON string com array de motivos padrão
 }

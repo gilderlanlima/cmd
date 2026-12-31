@@ -85,6 +85,7 @@ export function CompanyForm(props) {
     email: "",
     phone: "",
     planId: "",
+    storageLimitMb: 1024,
     status: true,
     // campaignsEnabled: false,
     dueDate: "",
@@ -267,6 +268,19 @@ export function CompanyForm(props) {
                     ))}
                   </Field>
                 </FormControl>
+              </Grid>
+              <Grid xs={12} sm={6} md={2} item>
+                <Field
+                  as={TextField}
+                  label="Armazenamento (MB)"
+                  name="storageLimitMb"
+                  type="number"
+                  inputProps={{ min: 100, step: 100 }}
+                  helperText="1024 MB = 1 GB"
+                  variant="outlined"
+                  margin="dense"
+                  fullWidth
+                />
               </Grid>
               <Grid xs={12} sm={6} md={1} item>
                 <FormControl margin="dense" variant="outlined" fullWidth>
@@ -598,6 +612,7 @@ export default function CompaniesManager() {
     email: "",
     phone: "",
     planId: "",
+    storageLimitMb: 1024,
     status: true,
     // campaignsEnabled: false,
     dueDate: "",
@@ -669,6 +684,7 @@ export default function CompaniesManager() {
       email: "",
       phone: "",
       planId: "",
+    storageLimitMb: 1024,
       status: true,
       // campaignsEnabled: false,
       dueDate: "",
@@ -698,6 +714,7 @@ export default function CompaniesManager() {
       phone: data.phone || "",
       email: data.email || "",
       planId: data.planId || "",
+      storageLimitMb: data.storageLimitMb || 1024,
       status: data.status === false ? false : true,
       // campaignsEnabled,
       dueDate: data.dueDate || "",

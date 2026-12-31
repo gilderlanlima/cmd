@@ -4,6 +4,7 @@
  * @param:companyId
  */
 import sequelize from "../../database";
+import settingColumn from "./settingColumn";
 
 type Params = {
   companyId: any;
@@ -12,7 +13,10 @@ type Params = {
 
 const FindCompanySettingOneService = async ({companyId, column}:Params): Promise<any> => {
     
-    const [results, metadata] = await sequelize.query(`SELECT "${column}" FROM "CompaniesSettings" WHERE "companyId"=${companyId}`)
+    const [results] = await sequelize.query(
+      `SELECT "${settingColumn(column)}" FROM "CompaniesSettings" WHERE "companyId" = :companyId`,
+      { replacements: { companyId } }
+    );
     return results;
 };
 

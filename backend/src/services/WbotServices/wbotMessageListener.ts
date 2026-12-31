@@ -99,6 +99,7 @@ import os from "os";
 import request from "request";
 import { Session } from "../../libs/wbot";
 import { getGroupMetadataCache, groupMetadataCache, updateGroupMetadataCache } from "../../utils/RedisGroupCache";
+import { mediaContent, PENDING_MEDIA, skipsGroupMedia } from "./pendingMedia";
 
 let ffmpegPath: string;
 if (os.platform() === "win32") {
@@ -838,6 +839,35 @@ export const verifyMediaMessage = async (
   const companyId = ticket.companyId;
 
   try {
+    if (await skipsGroupMedia(msg, ticket)) {
+      const media = mediaContent(msg);
+      const tipos = { imageMessage: "📷 Imagem", videoMessage: "🎥 Vídeo", audioMessage: "🎵 Áudio" };
+      const body = media.content.caption || tipos[media.name];
+      await ticket.update({ lastMessage: body });
+      return CreateMessageService({
+        messageData: {
+          wid: msg.key.id,
+          ticketId: ticket.id,
+          contactId: contact?.id,
+          body,
+          fromMe: false,
+          read: false,
+          mediaType: PENDING_MEDIA,
+          quotedMsgId: quotedMsg?.id,
+          ack: msg.status,
+          remoteJid: msg.key.remoteJid,
+          participant: msg.key.participant,
+          dataJson: JSON.stringify(msg),
+          ticketTrakingId: ticketTraking?.id,
+          createdAt: new Date(Math.floor(getTimestampMessage(msg.messageTimestamp) * 1000)).toISOString(),
+          ticketImported: ticket.imported,
+          isForwarded,
+          isPrivate
+        } as any,
+        companyId
+      });
+    }
+
     // ✅ CORRIGIDO: Para mensagens do bot (fromMe=true), tratar erro de download de forma mais elegante
     let media;
     try {

@@ -14,6 +14,7 @@ interface CompanyData {
   planId?: number;
   dueDate?: string;
   recurrence?: string;
+  storageLimitMb?: number;
   document?: string;
   paymentMethod?: string;
   password?: string;
@@ -55,7 +56,8 @@ const CreateCompanyService = async (
     document,
     paymentMethod,
     companyUserName,
-    generateInvoice
+    generateInvoice,
+    storageLimitMb
   } = companyData;
 
   const companySchema = Yup.object().shape({
@@ -104,7 +106,8 @@ if (document && document.trim() !== "") {
       recurrence,
       document: document ? document.replace(/\D/g, '') : "",
       paymentMethod,
-      generateInvoice
+      generateInvoice,
+      storageLimitMb: Number(storageLimitMb) > 0 ? Math.round(Number(storageLimitMb)) : 1024
     },
       { transaction: t }
     );
