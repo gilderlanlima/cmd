@@ -22,6 +22,7 @@ import path from "path";
 import User from "./models/User";
 import Company from "./models/Company";
 import Contact from "./models/Contact";
+import { primeiroNome } from "./helpers/primeiroNome";
 import { destinatariosSemLista } from "./services/CampaignService/destinatariosSemLista";
 import Queue from "./models/Queue";
 import { ClosedAllOpenTickets } from "./services/WbotServices/wbotClosedTickets";
@@ -991,6 +992,8 @@ function getProcessedMessage(msg: string, variables: any[], contact: any) {
   if (finalMessage.includes("{nome}")) {
     finalMessage = finalMessage.replace(/{nome}/g, contact.name);
   }
+
+  finalMessage = finalMessage.replace(/{primeiro_nome}/g, primeiroNome(contact.name));
 
   if (finalMessage.includes("{email}")) {
     finalMessage = finalMessage.replace(/{email}/g, contact.email);

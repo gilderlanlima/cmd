@@ -518,7 +518,7 @@ const handleSaveCampaign = async (values) => {
         placeholder={i18n.t("campaigns.dialog.form.messagePlaceholder")}
         multiline={true}
         variant="outlined"
-        helperText="Utilize variáveis como {nome}, {numero}, {email} ou defina variáveis personalizadas."
+        helperText="Utilize variáveis como {primeiro_nome}, {nome}, {numero}, {email} ou defina variáveis personalizadas."
         disabled={!campaignEditable && campaign.status !== "CANCELADA"}
       />
     );
