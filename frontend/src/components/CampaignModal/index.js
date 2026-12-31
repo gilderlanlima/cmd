@@ -438,9 +438,11 @@ const handleSaveCampaign = async (values) => {
     // Processar datas
     Object.entries(values).forEach(([key, value]) => {
       if (key === "scheduledAt" && value !== "" && value !== null) {
-        dataValues[key] = moment(value).format("YYYY-MM-DD HH:mm:ss");
+        // Com o fuso (-03:00): o servidor roda em UTC e, sem ele, adiantava 3 horas.
+        dataValues[key] = moment(value).format();
       } else if (key === "recurrenceEndDate" && value !== "" && value !== null) {
-        dataValues[key] = moment(value).format("YYYY-MM-DD HH:mm:ss");
+        // Com o fuso (-03:00): o servidor roda em UTC e, sem ele, adiantava 3 horas.
+        dataValues[key] = moment(value).format();
       } else if (key !== "recurrenceDaysOfWeek") { // Não processar recurrenceDaysOfWeek aqui
         dataValues[key] = value === "" ? null : value;
       }

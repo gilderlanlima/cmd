@@ -486,7 +486,9 @@ const ScheduleModal = ({
       intervalo: intervalo || 1,
       tipoDias: tipoDias || 4,
       // ✅ Incluir dados do lembrete
-      reminderDate: values.reminderDate || null,
+      // Horários vão com o fuso (-03:00): o servidor roda em UTC e, sem ele, adiantava 3 horas.
+      sendAt: moment(values.sendAt).format(),
+      reminderDate: values.reminderDate ? moment(values.reminderDate).format() : null,
     };
 
     try {

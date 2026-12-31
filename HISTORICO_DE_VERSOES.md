@@ -2,6 +2,10 @@
 
 Este arquivo registra as versoes publicadas do projeto e os commits relacionados a cada release.
 
+## 3.25.1
+
+- `fix: horario de disparos e agendamentos gravado 3 horas antes`
+
 ## 3.25.0
 
 - `feat: disparo para todos os contatos, sem criar lista`
