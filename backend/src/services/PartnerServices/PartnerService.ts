@@ -71,6 +71,20 @@ const planoPadrao = async (): Promise<Plan> => {
   return plano;
 };
 
+/** O nome da empresa é único no CRM: se já existe uma com o mesmo nome, a do BolsoOS ganha um sufixo. */
+const nomeLivre = async (nome: string, externalId: string): Promise<string> => {
+  if (!(await Company.findOne({ where: { name: nome } }))) return nome;
+  const comSufixo = `${nome} (BolsoOS)`;
+  if (!(await Company.findOne({ where: { name: comSufixo } }))) return comSufixo;
+  return `${nome} (BolsoOS ${externalId})`;
+};
+
+/** O e-mail também não pode repetir: se já é de outro usuário ou empresa, usa o endereço próprio da integração. */
+const emailLivre = async (email: string, externalId: string): Promise<string> => {
+  const emUso = (await User.findOne({ where: { email } })) || (await Company.findOne({ where: { email } }));
+  return emUso ? `${externalId}@bolsoos.integracao`.toLowerCase() : email;
+};
+
 /** Cadastra a empresa (ou devolve a que já existe). A chave só vem na criação. */
 export const provisionarEmpresa = async (
   externalId: string,
@@ -80,8 +94,8 @@ export const provisionarEmpresa = async (
   if (existente) return { partner: existente };
 
   const plano = await planoPadrao();
-  const nome = (data.tradeName || data.name || externalId).trim();
-  const email = (data.email || `${externalId}@bolsoos.integracao`).toLowerCase();
+  const nome = await nomeLivre((data.tradeName || data.name || externalId).trim(), externalId);
+  const email = await emailLivre((data.email || `${externalId}@bolsoos.integracao`).toLowerCase(), externalId);
   const apiKey = gerarChave();
 
   const t = await sequelize.transaction();
